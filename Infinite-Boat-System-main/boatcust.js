@@ -241,9 +241,9 @@ const HULL_COLOR_PRICING = {
 };
 
 function getHullColorPricing() {
-  let draft;
-  try { draft = JSON.parse(localStorage.getItem('customBuildDraft')); } catch (e) { return 0; }
-  const name = draft?.boatData?.name || '';
+  // Fall back to the fixed preview model when no order draft exists so the
+  // standalone preview does not show custom hull paint as free.
+  const name = getActiveBoatName();
   const match = Object.keys(HULL_COLOR_PRICING).find(k => name.toLowerCase().includes(k.toLowerCase().split(' ')[0]));
   return match ? HULL_COLOR_PRICING[match] : 0;
 }
@@ -353,10 +353,7 @@ function populateEngineHP(brand) {
   if (first) first.selected = true;
 }
 
-function applyDefaultEngineSelection() {
-  if (revisionOrderId) return;
-  const visible = getVisibleEngines();
-  if (visible.length === 0) return;
+function resolveStandardEngine(visible = getVisibleEngines()) {
   const name = getActiveBoatName();
   let target = null;
   if (isPassengerBoatName(name)) {
@@ -372,12 +369,40 @@ function applyDefaultEngineSelection() {
         }, null);
     }
   }
-  if (!target) target = visible[0];
+  return target || visible[0] || null;
+}
+
+function applyDefaultEngineSelection() {
+  if (revisionOrderId) return;
+  const visible = getVisibleEngines();
+  if (visible.length === 0) return;
+  const target = resolveStandardEngine(visible);
   if (!target) return;
   engineBrand.value = target.metadata?.brand || '';
   populateEngineHP(engineBrand.value);
   const opt = engineHP.querySelector(`option[data-id="${target.id}"]`);
   if (opt) opt.selected = true;
+}
+
+// The standard engine is already part of the catalog base price, so only an
+// upgrade above that engine is an add-on. The engine selectors are hidden, so
+// this normally evaluates to ₱0, but the delta keeps revisions and future
+// upgrades correct.
+function getEnginePricing() {
+  const selectedOpt = engineHP?.selectedOptions?.[0] || null;
+  const selectedId = selectedOpt?.dataset?.id || '';
+  const selectedPrice = parseInt(engineHP?.value, 10) || 0;
+  const standard = resolveStandardEngine();
+  const standardPrice = standard ? (parseInt(standard.price, 10) || 0) : 0;
+  const isStandard = !selectedId || !standard
+    || selectedId === String(standard.id)
+    || selectedPrice <= standardPrice;
+  return {
+    selectedPrice,
+    standardPrice,
+    charge: isStandard ? 0 : Math.max(0, selectedPrice - standardPrice),
+    included: isStandard,
+  };
 }
 
 const BOAT_PRICING = {
@@ -729,12 +754,11 @@ function refreshSummary() {
   updateDimensionCheck();
 }
 
-// Advisory dimension/proportion check. Uses the active boat's standard
-// length and beam; it is not a stability or structural analysis.
-function updateDimensionCheck() {
-  const card = document.getElementById('dimensionCheckCard');
-  if (!card) return;
-
+// Dimension/proportion check. Uses the active boat's standard length and
+// beam; it is not a stability or structural analysis. When the result is
+// "outside", the customizer blocks submission and the payment flow blocks
+// payment for configs marked with dimensionGate === 'strict-v1'.
+function getDimensionCheckState() {
   const specs = getBoatSpecs(getActiveBoatName()) || getBoatSpecs(PREVIEW_MODEL_NAME);
   const stdLength = parseSpecMeters(specs?.length) || 19.5;
   const stdBeam = parseSpecMeters(specs?.breadth) || 4.2;
@@ -754,14 +778,36 @@ function updateDimensionCheck() {
 
   if (lengthDev > 0.20 || beamDev > 0.20 || outsideRatio) {
     state = 'outside';
-    status = 'Outside recommended proportions — engineering review required';
+    status = 'Outside standard proportions — adjust length or beam to continue';
   } else if (lengthDev > 0.10 || beamDev > 0.10 || nearRatio) {
     state = 'warning';
     status = 'Near the recommended limit — engineering review advised';
   }
 
+  return { state, status, len, beam, ratio, stdLength, stdBeam, stdRatio, lengthDev, beamDev };
+}
+
+function setDimensionGate(result) {
+  const btn = document.getElementById('submitReviewBtn');
+  const note = document.getElementById('dimensionBlockNote');
+  if (!btn) return;
+  const blocked = result.state === 'outside';
+  btn.disabled = blocked;
+  btn.classList.toggle('is-blocked', blocked);
+  btn.setAttribute('aria-disabled', blocked ? 'true' : 'false');
+  if (note) note.style.display = blocked ? 'block' : 'none';
+}
+
+function updateDimensionCheck() {
+  const card = document.getElementById('dimensionCheckCard');
+  if (!card) return;
+
+  const result = getDimensionCheckState();
+  const { state, status, len, beam, ratio, stdLength, stdBeam, stdRatio } = result;
+
   card.classList.remove('is-good', 'is-warning', 'is-outside');
   card.classList.add('is-' + state);
+  setDimensionGate(result);
 
   const setText = (id, value) => {
     const el = document.getElementById(id);
@@ -793,7 +839,9 @@ function updateSummary(len, wid, engineVal) {
   const extraArea = Math.max(0, customArea - stdArea);
   const extensionCost = Math.round(pricing.rate * extraArea / 1000) * 1000;
   const basePrice = originalPrice + extensionCost;
-  const enginePrice = parseInt(engineHP.value) || 0;
+  // The standard engine is included in the base boat price; only an upgrade
+  // above it is charged as an add-on.
+  const { charge: enginePrice, included: engineIncluded } = getEnginePricing();
   const { nameFee, flagFee } = computeNameFlagFees();
   // Prices come from the shared preset/wheel rules: each section default is
   // free, every other color (including arbitrary wheel colors) is charged
@@ -813,7 +861,7 @@ function updateSummary(len, wid, engineVal) {
   if (dimensExtensionRow) dimensExtensionRow.style.display = 'flex';
   if (dimensExtensionDisplay) dimensExtensionDisplay.textContent = '₱' + extensionCost.toLocaleString();
   const enginePriceDisplay = document.getElementById('enginePriceDisplay');
-  if (enginePriceDisplay) enginePriceDisplay.textContent = enginePrice > 0 ? '₱' + enginePrice.toLocaleString() : 'Included';
+  if (enginePriceDisplay) enginePriceDisplay.textContent = engineIncluded ? 'Included' : '₱' + enginePrice.toLocaleString();
   const nameFeeRow = boatNameRow;
   if (nameFeeRow) nameFeeRow.style.display = nameFee > 0 ? 'flex' : 'none';
   if (boatNameDisplay) boatNameDisplay.textContent = '₱' + NAME_LETTERING_PRICE.toLocaleString();
@@ -1038,7 +1086,7 @@ async function loadRevisionOrder(orderId) {
     lengthRange.value = savedLength;
     updateLengthDisplay();
   }
-  const savedWidth = parseFloat(cfg.width);
+  const savedWidth = parseFloat(cfg.beam ?? cfg.width);
   if (Number.isFinite(savedWidth)) {
     if (savedWidth < parseFloat(widthRange.min)) widthRange.min = savedWidth;
     if (savedWidth > parseFloat(widthRange.max)) widthRange.max = savedWidth;
@@ -1115,6 +1163,17 @@ document.getElementById('submitReviewBtn').addEventListener('click', async () =>
     }
   }
 
+  const dimensionState = getDimensionCheckState();
+  if (dimensionState.state === 'outside') {
+    await showToast({
+      title: "Dimensions outside standard",
+      text: "Adjust the length or beam so the proportions return within standard before submitting.",
+      variant: "warning",
+      duration: 1800,
+    });
+    return;
+  }
+
   const nameState = getBoatNameState();
   const flagState = getFlagState();
   const { nameFee, flagFee } = computeNameFlagFees();
@@ -1127,7 +1186,9 @@ document.getElementById('submitReviewBtn').addEventListener('click', async () =>
   const extraArea = Math.max(0, customArea - stdArea);
   const extensionCost = Math.round(pricing.rate * extraArea / 1000) * 1000;
   const basePrice = originalPrice + extensionCost;
-  const enginePrice = parseInt(engineHP.value) || 0;
+  // The standard engine is included in the base boat price; only an upgrade
+  // above it is charged as an add-on.
+  const { charge: enginePrice, selectedPrice: engineListPrice, included: engineIncluded } = getEnginePricing();
   const rfp = getSectionColorPrice('roof', roofColor);
   const rp = getSectionColorPrice('rail', railColor);
   const lhp = getSectionColorPrice('lower-hull', lowerHullColor);
@@ -1149,9 +1210,12 @@ document.getElementById('submitReviewBtn').addEventListener('click', async () =>
   if (extensionCost > 0) {
     items.push({ name: 'Dimension Extension', amount: extensionCost });
   }
-  items.push(
-    { name: 'Standard Engine: ' + engineDisplayName, amount: enginePrice }
-  );
+  const engineItemLabel = engineDisplayName === 'None'
+    ? 'Engine: None'
+    : engineIncluded
+      ? 'Standard Engine (included): ' + engineDisplayName
+      : 'Engine Upgrade: ' + engineDisplayName;
+  items.push({ name: engineItemLabel, amount: enginePrice });
   if (nameFee > 0) {
     items.push({ name: 'Boat Name: ' + nameState.text + ' (' + nameState.placements.join(', ') + ')', amount: nameFee });
   }
@@ -1191,8 +1255,13 @@ document.getElementById('submitReviewBtn').addEventListener('click', async () =>
   const config = {
     length: lengthRange.value,
     width: widthRange.value,
+    beam: widthRange.value,
+    dimensionGate: 'strict-v1',
+    dimensionState: dimensionState.state,
     engineBrand: engineBrandName,
     engine: String(enginePrice),
+    engineListPrice: String(engineListPrice),
+    engineIncluded: engineIncluded,
     engineItem: engineHP.selectedOptions[0]?.dataset?.id || '',
     engineName: engineDisplayName,
     boatName: nameState.text,

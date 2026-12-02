@@ -709,6 +709,27 @@ select{
     color:#b91c1c;
 }
 
+.dimension-block-note{
+
+    margin:-6px 0 16px;
+
+    padding:10px 12px;
+
+    border-radius:10px;
+
+    background:#fef2f2;
+
+    border:1px solid #fecaca;
+
+    font-size:12px;
+
+    font-weight:600;
+
+    line-height:1.5;
+
+    color:#b91c1c;
+}
+
 .dimension-metrics{
 
     display:grid;
@@ -949,6 +970,16 @@ select{
 .submit-review-btn:hover
 {
     transform:translateY(-2px);
+}
+
+.submit-review-btn:disabled,
+.submit-review-btn.is-blocked
+{
+    background:#cbd5e1;
+    color:#64748b;
+    cursor:not-allowed;
+    transform:none;
+    box-shadow:none;
 }
 
 /* =========================================================

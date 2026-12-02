@@ -415,7 +415,7 @@ window.showOrderInfo = function (orderId) {
         </div>
         <div class="modal-info-grid" style="margin-bottom:12px;">
             ${order.customConfig.length ? `<div class="field"><label>Length</label><span>${order.customConfig.length}m</span></div>` : ''}
-            ${order.customConfig.width ? `<div class="field"><label>Width</label><span>${order.customConfig.width}m</span></div>` : ''}
+            ${(order.customConfig.beam || order.customConfig.width) ? `<div class="field"><label>Beam</label><span>${order.customConfig.beam || order.customConfig.width}m</span></div>` : ''}
             ${order.customConfig.seats ? `<div class="field"><label>Seats</label><span>${order.customConfig.seats}</span></div>` : ''}
             ${order.customConfig.engineName && order.customConfig.engineName !== 'None' ? `<div class="field"><label>Engine</label><span>${order.customConfig.engineName}</span></div>` : ''}
             ${order.customConfig.ledName && order.customConfig.ledName !== 'None' ? `<div class="field"><label>LED</label><span>${order.customConfig.ledName}</span></div>` : ''}
@@ -474,6 +474,46 @@ function customConfigColors(cfg = {}) {
     };
 }
 
+function customConfigDimensions(cfg = {}) {
+    const stdLength = 19.5;
+    const stdBeam = 4.2;
+    const len = Number(cfg.length);
+    const beam = Number(cfg.beam || cfg.width);
+    const clamp = (v) => Math.min(1.2, Math.max(0.8, v));
+    return {
+        lengthFactor: Number.isFinite(len) && len > 0 ? clamp(len / stdLength) : 1,
+        beamFactor: Number.isFinite(beam) && beam > 0 ? clamp(beam / stdBeam) : 1,
+    };
+}
+
+function applyCustomViewerDetails(viewer, cfg = {}) {
+    if (!viewer) return;
+    if (typeof viewer.setName === 'function') {
+        const text = String(cfg.boatName || '').trim();
+        if (text) {
+            const sizeScale = Number(cfg.boatNameSize);
+            const position = Number(cfg.boatNamePosition);
+            const y = Number(cfg.boatNameY);
+            viewer.setName(text, cfg.boatNameFont || 'Impact', cfg.boatNameColor || '#ffffff', [], {
+                sizeScale: Number.isFinite(sizeScale) ? sizeScale / 100 : 1,
+                position: Number.isFinite(position) ? position / 100 : 0,
+                y: Number.isFinite(y) && cfg.boatNameY !== null ? y : null,
+            });
+        } else {
+            viewer.clearName();
+        }
+    }
+    if (typeof viewer.setFlag === 'function') {
+        const type = cfg.flagType || 'none';
+        if (type !== 'none') {
+            const placements = Array.isArray(cfg.flagPlacements) && cfg.flagPlacements.length ? cfg.flagPlacements : ['stern'];
+            viewer.setFlag(type, cfg.flagImage || '', placements);
+        } else {
+            viewer.clearFlag();
+        }
+    }
+}
+
 function updateDashPlayBtn(rotating) {
     const btn = document.getElementById('customPlayBtn');
     if (!btn) return;
@@ -516,12 +556,15 @@ window.showCustomThree = async function (orderId) {
     try {
         const { createBoatViewer } = await import('./boatViewer.js');
         if (!mount.isConnected) return;
+        const cfg = order.customConfig || {};
         dashBoatViewer = createBoatViewer(mount, {
-            colors: customConfigColors(order.customConfig || {}),
+            colors: customConfigColors(cfg),
+            dimensions: customConfigDimensions(cfg),
             background: 0xeef3f8,
             autoRotate: true,
             onAutoRotateChange: updateDashPlayBtn,
         });
+        applyCustomViewerDetails(dashBoatViewer, cfg);
         updateDashPlayBtn(dashBoatViewer.isAutoRotating());
     } catch (e) {
         console.error('[dashboard] 3D viewer failed:', e);

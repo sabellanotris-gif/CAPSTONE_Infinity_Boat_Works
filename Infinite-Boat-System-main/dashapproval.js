@@ -96,6 +96,46 @@ function approvalColors(cfg = {}) {
     };
 }
 
+function customConfigDimensions(cfg = {}) {
+    const stdLength = 19.5;
+    const stdBeam = 4.2;
+    const len = Number(cfg.length);
+    const beam = Number(cfg.beam || cfg.width);
+    const clamp = (v) => Math.min(1.2, Math.max(0.8, v));
+    return {
+        lengthFactor: Number.isFinite(len) && len > 0 ? clamp(len / stdLength) : 1,
+        beamFactor: Number.isFinite(beam) && beam > 0 ? clamp(beam / stdBeam) : 1,
+    };
+}
+
+function applyCustomViewerDetails(viewer, cfg = {}) {
+    if (!viewer) return;
+    if (typeof viewer.setName === 'function') {
+        const text = String(cfg.boatName || '').trim();
+        if (text) {
+            const sizeScale = Number(cfg.boatNameSize);
+            const position = Number(cfg.boatNamePosition);
+            const y = Number(cfg.boatNameY);
+            viewer.setName(text, cfg.boatNameFont || 'Impact', cfg.boatNameColor || '#ffffff', [], {
+                sizeScale: Number.isFinite(sizeScale) ? sizeScale / 100 : 1,
+                position: Number.isFinite(position) ? position / 100 : 0,
+                y: Number.isFinite(y) && cfg.boatNameY !== null ? y : null,
+            });
+        } else {
+            viewer.clearName();
+        }
+    }
+    if (typeof viewer.setFlag === 'function') {
+        const type = cfg.flagType || 'none';
+        if (type !== 'none') {
+            const placements = Array.isArray(cfg.flagPlacements) && cfg.flagPlacements.length ? cfg.flagPlacements : ['stern'];
+            viewer.setFlag(type, cfg.flagImage || '', placements);
+        } else {
+            viewer.clearFlag();
+        }
+    }
+}
+
 function updateApprovalPlayBtn(idx, rotating) {
     const btn = document.getElementById(`approvalPlay-${idx}`);
     if (!btn) return;
@@ -133,10 +173,12 @@ window.showApprovalThree = async function (idx) {
         if (!mount.isConnected) return;
         approvalViewer = createBoatViewer(mount, {
             colors: approvalColors(cfg),
+            dimensions: customConfigDimensions(cfg),
             background: 0xeef3f8,
             autoRotate: true,
             onAutoRotateChange: (rotating) => updateApprovalPlayBtn(idx, rotating),
         });
+        applyCustomViewerDetails(approvalViewer, cfg);
         approvalViewerIndex = idx;
         updateApprovalPlayBtn(idx, approvalViewer.isAutoRotating());
     } catch (e) {
@@ -303,7 +345,7 @@ function renderScheduleCard(a, idx) {
             </div>` : ''}
             <div class="payment-amounts resp-grid resp-grid--3" style="gap:8px;">
                 ${customConfig.length ? `<div class="pa-item"><span class="label">Length</span><span class="value" style="font-size:13px;">${customConfig.length}m</span></div>` : ''}
-                ${customConfig.width ? `<div class="pa-item"><span class="label">Width</span><span class="value" style="font-size:13px;">${customConfig.width}m</span></div>` : ''}
+                ${(customConfig.beam || customConfig.width) ? `<div class="pa-item"><span class="label">Beam</span><span class="value" style="font-size:13px;">${customConfig.beam || customConfig.width}m</span></div>` : ''}
                 ${customConfig.seats ? `<div class="pa-item"><span class="label">Seats</span><span class="value" style="font-size:13px;">${customConfig.seats}</span></div>` : ''}
                 ${customConfig.engineName && customConfig.engineName !== 'None' ? `<div class="pa-item"><span class="label">Engine</span><span class="value" style="font-size:13px;">${customConfig.engineName}</span></div>` : ''}
                 ${customConfig.ledName && customConfig.ledName !== 'None' ? `<div class="pa-item"><span class="label">LED</span><span class="value" style="font-size:13px;">${customConfig.ledName}</span></div>` : ''}

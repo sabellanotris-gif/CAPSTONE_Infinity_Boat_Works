@@ -60,6 +60,46 @@ function orderViewerColors(cfg = {}) {
     };
 }
 
+function customConfigDimensions(cfg = {}) {
+    const stdLength = 19.5;
+    const stdBeam = 4.2;
+    const len = Number(cfg.length);
+    const beam = Number(cfg.beam || cfg.width);
+    const clamp = (v) => Math.min(1.2, Math.max(0.8, v));
+    return {
+        lengthFactor: Number.isFinite(len) && len > 0 ? clamp(len / stdLength) : 1,
+        beamFactor: Number.isFinite(beam) && beam > 0 ? clamp(beam / stdBeam) : 1,
+    };
+}
+
+function applyCustomViewerDetails(viewer, cfg = {}) {
+    if (!viewer) return;
+    if (typeof viewer.setName === 'function') {
+        const text = String(cfg.boatName || '').trim();
+        if (text) {
+            const sizeScale = Number(cfg.boatNameSize);
+            const position = Number(cfg.boatNamePosition);
+            const y = Number(cfg.boatNameY);
+            viewer.setName(text, cfg.boatNameFont || 'Impact', cfg.boatNameColor || '#ffffff', [], {
+                sizeScale: Number.isFinite(sizeScale) ? sizeScale / 100 : 1,
+                position: Number.isFinite(position) ? position / 100 : 0,
+                y: Number.isFinite(y) && cfg.boatNameY !== null ? y : null,
+            });
+        } else {
+            viewer.clearName();
+        }
+    }
+    if (typeof viewer.setFlag === 'function') {
+        const type = cfg.flagType || 'none';
+        if (type !== 'none') {
+            const placements = Array.isArray(cfg.flagPlacements) && cfg.flagPlacements.length ? cfg.flagPlacements : ['stern'];
+            viewer.setFlag(type, cfg.flagImage || '', placements);
+        } else {
+            viewer.clearFlag();
+        }
+    }
+}
+
 function viewedOrder() {
     return viewingOrderIndex >= 0 ? orders[viewingOrderIndex] : null;
 }
@@ -104,12 +144,15 @@ window.showOrderThree = async function () {
     try {
         const { createBoatViewer } = await import('./boatViewer.js');
         if (!mount.isConnected || viewedOrder() !== order) return;
+        const cfg = order.customConfig || {};
         orderBoatViewer = createBoatViewer(mount, {
-            colors: orderViewerColors(order.customConfig || {}),
+            colors: orderViewerColors(cfg),
+            dimensions: customConfigDimensions(cfg),
             background: 0xeef3f8,
             autoRotate: true,
             onAutoRotateChange: updateOrderPlayBtn,
         });
+        applyCustomViewerDetails(orderBoatViewer, cfg);
         updateOrderPlayBtn(orderBoatViewer.isAutoRotating());
     } catch (e) {
         console.error('[orders] 3D viewer failed:', e);
@@ -194,7 +237,7 @@ function renderOrders(filter) {
                     <h3><i class="fa-solid fa-gear"></i> CUSTOM CONFIGURATION</h3>
                     <div class="config-grid">
                         <span>Length: ${order.customConfig.length || 'N/A'}m</span>
-                        <span>Width: ${order.customConfig.width || 'N/A'}m</span>
+                        <span>Beam: ${order.customConfig.beam || order.customConfig.width || 'N/A'}m</span>
                         ${order.customConfig.items ? order.customConfig.items.map(i => `
                         <span>${i.name}: ₱${safeNum(i.amount).toLocaleString()}</span>
                         `).join('') : `
@@ -660,7 +703,7 @@ function viewOrder(index) {
     if (order.customConfig) {
         html += '<hr><h4 class="section-title purple"><i class="fa-solid fa-gear"></i> CUSTOM CONFIGURATION</h4><div class="view-grid">';
         html += '<div><strong>Length</strong><p>' + (order.customConfig.length || 'N/A') + 'm</p></div>';
-        html += '<div><strong>Width</strong><p>' + (order.customConfig.width || 'N/A') + 'm</p></div>';
+        html += '<div><strong>Beam</strong><p>' + (order.customConfig.beam || order.customConfig.width || 'N/A') + 'm</p></div>';
         if (order.customConfig.items) {
             order.customConfig.items.forEach(i => {
                 html += '<div><strong>' + i.name + '</strong><p>₱' + safeNum(i.amount).toLocaleString() + '</p></div>';
@@ -677,6 +720,12 @@ function viewOrder(index) {
         html += '<div><strong>Roof Color</strong><p>' + (order.customConfig.roofColorName || 'N/A') + '</p></div>';
         html += '<div><strong>Lower Hull Color</strong><p>' + (order.customConfig.lowerHullColorName || 'N/A') + '</p></div>';
         html += '<div><strong>Rail Color</strong><p>' + (order.customConfig.railColorName || 'N/A') + '</p></div>';
+        if (order.customConfig.boatName) {
+            html += '<div><strong>Boat Name</strong><p>' + order.customConfig.boatName + '</p></div>';
+        }
+        if (order.customConfig.flagType && order.customConfig.flagType !== 'none') {
+            html += '<div><strong>Flag</strong><p>' + (order.customConfig.flagType === 'ph' ? 'Philippine Flag' : 'Custom Upload') + '</p></div>';
+        }
         html += '</div>';
     }
 

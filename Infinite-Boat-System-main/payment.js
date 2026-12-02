@@ -211,7 +211,7 @@ let selectedBank =
 
 function renderPaymentSummary(order) {
     if (!order) return;
-    if (paymentBoatImage) paymentBoatImage.src = order.boatImage;
+    if (paymentBoatImage) paymentBoatImage.src = order.customConfig?.boatPreviewImage || order.boatImage;
     if (paymentBoatName) paymentBoatName.innerText = order.boatName;
     if (paymentBoatPrice) paymentBoatPrice.innerText = order.boatPrice;
     if (paymentMethodType) paymentMethodType.innerText = order.paymentMethod;
@@ -670,7 +670,7 @@ payNowBtn.addEventListener(
             ========================================== */
 
             if (_cancelFeeMode) {
-                document.getElementById("previewBoatImage").src = savedOrder.boatImage || "./images/boat2.jpg";
+                document.getElementById("previewBoatImage").src = savedOrder.customConfig?.boatPreviewImage || savedOrder.boatImage || "./images/boat2.jpg";
                 document.getElementById("previewBoatName").textContent = savedOrder.boatName || "N/A";
                 document.getElementById("previewPrice").textContent = "Cancellation Fee: ₱" + (Number(savedOrder.cancelFee) || 0).toLocaleString();
                 document.getElementById("previewPaymentMethod").textContent = "Cancellation";
@@ -693,7 +693,7 @@ payNowBtn.addEventListener(
                 if (customSection) customSection.style.display = "none";
             } else {
                 const schedule = window.parseContractSchedule(savedOrder) || {};
-                document.getElementById("previewBoatImage").src = savedOrder.boatImage || "./images/boat2.jpg";
+                document.getElementById("previewBoatImage").src = savedOrder.customConfig?.boatPreviewImage || savedOrder.boatImage || "./images/boat2.jpg";
                 document.getElementById("previewBoatName").textContent = savedOrder.boatName || "N/A";
                 document.getElementById("previewBuildTime").textContent = "Build Time: " + (savedOrder.buildTime || "N/A");
                 document.getElementById("previewPrice").textContent = "₱" + (savedOrder.boatPrice ? Number(String(savedOrder.boatPrice).replace(/[₱,]/g,"")).toLocaleString() : "0");
@@ -718,7 +718,7 @@ payNowBtn.addEventListener(
                 const cfg = savedOrder.customConfig;
                 document.getElementById("previewCustomSection").style.display = "block";
                 document.getElementById("previewBoatLength").textContent = cfg.length + "m";
-                document.getElementById("previewBoatWidth").textContent = cfg.width + "m";
+                document.getElementById("previewBoatWidth").textContent = (cfg.beam || cfg.width) + "m";
                 if (cfg.items) {
                     let html = '';
                     cfg.items.forEach(i => {
@@ -745,8 +745,8 @@ payNowBtn.addEventListener(
                 document.getElementById("previewFloorRow").style.display = floorColorName ? "" : "none";
                 document.getElementById("previewFloorColor").textContent = floorColorName;
                 document.getElementById("previewRoofColor").textContent = cfg.roofColorName || "N/A";
-                const previewBoatNameEl = document.getElementById("previewBoatName");
-                if (previewBoatNameEl) previewBoatNameEl.textContent = cfg.boatName || "None";
+                const previewCustomBoatNameEl = document.getElementById("previewCustomBoatName");
+                if (previewCustomBoatNameEl) previewCustomBoatNameEl.textContent = cfg.boatName || "None";
                 const previewFlagEl = document.getElementById("previewFlag");
                 if (previewFlagEl) previewFlagEl.textContent = !cfg.flagType || cfg.flagType === "none" ? "None" : (cfg.flagType === "ph" ? "Philippine Flag" : "Custom Upload");
                 document.getElementById("previewLowerHullColor").textContent = cfg.lowerHullColorName || "N/A";
@@ -797,8 +797,30 @@ document.querySelectorAll('#accountName, #accountNumber, #referenceNumber').forE
    STEP 3: PROCEED → SUBMIT PAYMENT → SHOW RECEIPT
 ===================================================== */
 
+function isDimensionsOutsideStandard(cfg = {}) {
+    const stdLength = 19.5;
+    const stdBeam = 4.2;
+    const len = Number(cfg.length);
+    const beam = Number(cfg.beam || cfg.width);
+    if (!Number.isFinite(len) || !Number.isFinite(beam) || len <= 0 || beam <= 0) return false;
+    const stdRatio = stdLength / stdBeam;
+    const ratio = len / beam;
+    const lengthDev = Math.abs(len - stdLength) / stdLength;
+    const beamDev = Math.abs(beam - stdBeam) / stdBeam;
+    return lengthDev > 0.20 || beamDev > 0.20 || ratio < stdRatio * 0.75 || ratio > stdRatio * 1.30;
+}
+
+function customDimensionsNeedBlock(cfg = {}) {
+    return !!cfg && cfg.dimensionGate === 'strict-v1' && isDimensionsOutsideStandard(cfg);
+}
+
 document.getElementById("proceedPaymentBtn")?.addEventListener("click", async () => {
     document.getElementById("warningOverlay").style.display = "none";
+
+    if (!_cancelFeeMode && savedOrder.buildType === "custom" && customDimensionsNeedBlock(savedOrder.customConfig)) {
+        alert("This custom design is outside the standard length/beam proportions. Please request a revision before proceeding to payment.");
+        return;
+    }
 
     const amount = parseFloat(String(paymentCurrentAmount.value).replace(/[₱,]/g, "")) || 0;
 
@@ -951,7 +973,7 @@ document.getElementById("proceedPaymentBtn")?.addEventListener("click", async ()
         const cfg = savedOrder.customConfig;
         document.getElementById("receiptCustomSection").style.display = "block";
         let receiptHtml = '<div><strong>Length:</strong> ' + cfg.length + 'm</div>';
-        receiptHtml += '<div><strong>Width:</strong> ' + cfg.width + 'm</div>';
+        receiptHtml += '<div><strong>Beam:</strong> ' + (cfg.beam || cfg.width) + 'm</div>';
         if (cfg.items) {
             cfg.items.forEach(i => {
                 receiptHtml += '<div><strong>' + i.name + ':</strong> ₱' + Number(i.amount).toLocaleString() + '</div>';

@@ -9,7 +9,7 @@
 | Area | Status | Notes |
 |---|---|---|
 | **Boat Ordering System** | ✅ Done | Full order workflow: Pending → Approved → Construction → Completed |
-| **Custom Build (3D Exterior Preview)** | ✅ Done | Three.js/WebGL exterior-only preview: dimensions, body/hull, roof, lower-hull, and rail colors, boat name, flag, and 3D background, plus an advisory length/beam dimension check. Interior, engine, seating, and lighting are not visualized; a standard engine package is handled internally for pricing/BOM. |
+| **Custom Build (3D Exterior Preview)** | ✅ Done | Three.js/WebGL exterior-only preview: dimensions, body/hull, roof, lower-hull, and rail colors, boat name, flag, and 3D background, plus a length/beam dimension check that blocks submission and payment when the design falls outside the standard ratio band (existing approved orders without the strict-v1 marker are grandfathered). Interior, engine, seating, and lighting are not visualized; the standard engine package is included in the base price and handled internally for BOM, with only upgrades charged as an add-on. |
 | **Payment Management** | ✅ Done | Bank details, company account info, approve/reject, payment steps, success feedback |
 | **Admin Dashboard** | ✅ Done | Analytics cards, live projects, recent payments, inventory alerts, notifications |
 | **Customer Project View** | ✅ Done | 6-tab panel: Progress, Activity, Materials, Timeline, Delivery, Payments |

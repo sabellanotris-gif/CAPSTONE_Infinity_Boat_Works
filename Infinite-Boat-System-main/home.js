@@ -1346,7 +1346,7 @@ window.addEventListener("DOMContentLoaded", async () => {
                 <div class="specs-grid">
                     ${specRow("Length Overall", specs.length)}
                     ${specRow("Width", specs.width)}
-                    ${specRow("Breadth", specs.breadth)}
+                    ${specRow("Beam (Breadth)", specs.breadth)}
                     ${specRow("Depth", specs.depth)}
                     ${specRow("Height", specs.height)}
                     ${specRow("Capacity", specs.passengerCapacity)}

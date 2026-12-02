@@ -125,7 +125,7 @@ async function init() {
             price: finalizingOrder.boatPrice,
             buildTime: finalizingOrder.buildTime,
             downpayment: "Set After Approval",
-            image: finalizingOrder.boatImage
+            image: finalizingOrder.customConfig?.boatPreviewImage || finalizingOrder.boatImage
         };
         buildType = "custom";
         document.getElementById("orderBoatImage").src = boatData.image;
@@ -166,7 +166,7 @@ function showApprovedDesignSummary(order) {
         price: order.boatPrice,
         buildTime: order.buildTime,
         downpayment: "Set After Approval",
-        image: order.boatImage
+        image: order.customConfig?.boatPreviewImage || order.boatImage
     };
 
     const header = document.getElementById("guidelineHeader");
@@ -178,7 +178,7 @@ function showApprovedDesignSummary(order) {
             <div class="summary-row"><span>Build Time</span><strong>${order.buildTime}</strong></div>
             ${order.customConfig ? `
             <div class="summary-row"><span>Length</span><strong>${order.customConfig.length}m</strong></div>
-            <div class="summary-row"><span>Width</span><strong>${order.customConfig.width}m</strong></div>
+            <div class="summary-row"><span>Beam</span><strong>${order.customConfig.beam || order.customConfig.width}m</strong></div>
             ${order.customConfig.items ? order.customConfig.items.map(i => `
             <div class="summary-row"><span>${i.name}</span><strong>&#8369;${Number(i.amount).toLocaleString()}</strong></div>
             `).join('') : `
@@ -283,6 +283,23 @@ function getAckComment() {
     return text ? { all: text } : {};
 }
 
+function isDimensionsOutsideStandard(cfg = {}) {
+    const stdLength = 19.5;
+    const stdBeam = 4.2;
+    const len = Number(cfg.length);
+    const beam = Number(cfg.beam || cfg.width);
+    if (!Number.isFinite(len) || !Number.isFinite(beam) || len <= 0 || beam <= 0) return false;
+    const stdRatio = stdLength / stdBeam;
+    const ratio = len / beam;
+    const lengthDev = Math.abs(len - stdLength) / stdLength;
+    const beamDev = Math.abs(beam - stdBeam) / stdBeam;
+    return lengthDev > 0.20 || beamDev > 0.20 || ratio < stdRatio * 0.75 || ratio > stdRatio * 1.30;
+}
+
+function customDimensionsNeedBlock(cfg = {}) {
+    return !!cfg && cfg.dimensionGate === 'strict-v1' && isDimensionsOutsideStandard(cfg);
+}
+
 function proceedFromGuide() {
     const checkbox = document.getElementById("ackAllCheckbox");
     if (!checkbox || !checkbox.checked) {
@@ -297,6 +314,10 @@ function proceedFromGuide() {
     if (isFinalize) {
         const finalizingOrder = JSON.parse(localStorage.getItem("finalizingCustomOrder"));
         if (finalizingOrder) {
+            if (customDimensionsNeedBlock(finalizingOrder.customConfig)) {
+                alert("This custom design is outside the standard length/beam proportions. Adjust the design and request a revision before proceeding to payment.");
+                return;
+            }
             document.getElementById("finalBoatName").textContent = finalizingOrder.boatName;
             document.getElementById("finalBuildType").textContent = "Approved Custom Build";
             document.getElementById("finalPrice").textContent = finalizingOrder.boatPrice;
@@ -598,6 +619,10 @@ async function submitOrder() {
     if (isFinalize) {
         const finalizingOrder = JSON.parse(localStorage.getItem("finalizingCustomOrder"));
         if (finalizingOrder) {
+            if (customDimensionsNeedBlock(finalizingOrder.customConfig)) {
+                alert("This custom design is outside the standard length/beam proportions. Adjust the design and request a revision before proceeding to payment.");
+                return;
+            }
             const { error } = await supabase
                 .from("boat_orders")
                 .update({
@@ -758,7 +783,7 @@ function getCustomInfoHTML() {
 
         <div class="info-section">
             <h4><i class="fa-solid fa-wand-magic-sparkles"></i> Customization Process</h4>
-            <p>Our 3D Boat Customizer lets you preview the exterior look of your boat — dimensions, hull and accent colors, boat name lettering, and a custom flag (or the Philippine flag). Engine selection is handled as the standard engine package for your chosen boat model and is not visualized in 3D. Once you submit your design, it enters the engineering review process.</p>
+            <p>Our 3D Boat Customizer lets you preview the exterior look of your boat — dimensions, hull and accent colors, boat name lettering, and a custom flag (or the Philippine flag). The standard engine package for your chosen boat model is included in the base price and is not visualized in 3D. Once you submit your design, it enters the engineering review process.</p>
         </div>
 
         <div class="info-section">

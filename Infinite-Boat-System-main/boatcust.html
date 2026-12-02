@@ -84,7 +84,7 @@ rel="stylesheet">
         <div class="control-group">
 
             <label>
-                BEAM (WIDTH)
+                BEAM
             </label>
 
             <div class="range-box">
@@ -106,8 +106,9 @@ rel="stylesheet">
 
         </div>
 
-        <!-- Engine selection is handled internally as the standard engine for
-             the chosen boat model. It is not an exterior 3D customization. -->
+        <!-- Engine selection is handled internally. The standard engine for
+             the chosen boat model is included in the base price and is not an
+             exterior 3D customization; only upgrades would be charged. -->
         <select id="engineBrand" hidden aria-hidden="true" tabindex="-1"></select>
         <select id="engineHP" hidden aria-hidden="true" tabindex="-1"></select>
 
@@ -355,6 +356,11 @@ rel="stylesheet">
 
             <p class="dimension-status" id="dimensionStatus">
                 Within standard proportions
+            </p>
+
+            <p class="dimension-block-note" id="dimensionBlockNote" style="display:none;">
+                This design is outside the standard length/beam proportions.
+                Adjust the dimensions to continue to payment.
             </p>
 
             <div class="dimension-metrics">
