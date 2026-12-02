@@ -135,9 +135,10 @@ reports. Users can upload, organize, retrieve, and manage documents efficiently 
 system. 
 3D Boat Customization Module 
 The system provides an interactive 3D boat customization feature that allows users to 
-modify available boat templates using predefined customization options. Users can 
-preview design changes such as colors, seating arrangements, and supported accessories 
-before project implementation. 
+modify available boat templates using predefined exterior customization options. Users can
+preview design changes such as exterior colors, dimensions, boat name lettering, and flags
+before project implementation. The 3D preview focuses on the exterior of the boat and does
+not visualize interior, engine, seating, or lighting components.
 Online Payment Module 
 The Online Payment Module allows users to securely process project-related payments 
 through supported payment methods. The module records transaction details, monitors 
@@ -462,7 +463,7 @@ Customers submit payments by selecting a bank from a configured list, entering a
 The system maintains a shared bank configuration (bankConfig.js) listing six company bank accounts: BDO Bank, BPI Bank, Metrobank, UnionBank, GCash, and Maya. These accounts are displayed to customers during payment and are the single source of truth for payment destination details.
 
 17. 3D Boat Customization Details
-The 3D customization module (boatcust.js) is more than a simple visualization tool. It allows users to interactively customize: hull color (15+ color options with pricing), deck color, rail color, engine brand (Yamaha, Suzuki, Mercury) with corresponding HP options, seating capacity (5-200 seats with pricing), LED light packages (10-50 meters), and overall boat dimensions (length 4-30m, width 1-6m). Changes are rendered in real-time on a 2D canvas with multiple views (side, top, front, rear, interior, exterior, 3D perspective). The total estimated price updates dynamically.
+The 3D customization module (boatcust.js) provides an interactive exterior-only preview of the 1950 Passenger Boat model. It allows users to adjust the boat's length and beam within ±20% of the model's standard dimensions (19.5m × 4.2m) and customize exterior colors: body/hull color, roof color, lower-hull color, and rail color. Users can also add boat name lettering, upload a flag, and change the 3D preview background. Changes are rendered in real time on a Three.js/WebGL 3D model with orbit and rotation controls. An advisory dimension-check panel compares the current length, beam, and length-to-beam ratio against the standard proportions; it does not block submission. The module does not visualize interior components, engine installation, seating, LED lighting, or storage. A standard engine package is selected internally for pricing and bill-of-materials purposes based on the chosen boat model. The total estimated price updates dynamically, and the preview is a visual aid only — it is not an engineering stability or structural analysis, and final stability is validated by engineering review.
 
 18. Boat Specifications Library
 The system includes a comprehensive boat data module (boatData.js) with hardcoded specifications for six boat types: 1950 Passenger Boat, 2680 Passenger Boat, Speed Boat, Parasail Boat, Patrol Boat, and Passenger Boat. For each type, the system stores: full technical specs (length, width, engine, capacity, speed), detailed materials lists, milestones, activity presets, timeline phases with durations, and delivery information.
@@ -476,11 +477,11 @@ The backend provides a dedicated reports endpoint (GET /api/reports/summary) tha
 21. AI Video Generation
 The system includes an experimental AI video generation feature (aivideo.html/js) that allows the admin to upload a customer photo, select a boat design, and generate a promotional-style video showing the customer "riding" their customized boat. The generated video can be previewed and downloaded.
 
-22. Inventory with 3D Customization Part Tracking
-The inventory table includes a metadata JSONB column that stores information about 3D customization parts (hull colors, engine options, seat configurations, LED packages) and their compatibility with different boat types. This enables the system to deduct inventory stock when custom orders are approved.
+22. Inventory with Customization Part Tracking
+The inventory table includes a metadata JSONB column that stores information about customizable exterior parts (hull colors, rail colors) and standard build components (engine options, seat configurations, LED packages) and their compatibility with different boat types. This enables the system to deduct inventory stock when custom orders are approved.
 
 23. Build Type Selection (Standard vs Custom)
-When placing an order, customers choose between Standard Build (predefined boat specifications with fixed pricing) and Custom Build (modifiable dimensions, colors, engine, seating, and accessories). The custom build option uses the 3D customization interface to define the exact configuration, which is stored in the customConfig JSONB field.
+When placing an order, customers choose between Standard Build (predefined boat specifications with fixed pricing) and Custom Build (modifiable dimensions, exterior colors, boat name, and flag, with a standard engine package selected for the boat model). The custom build option uses the exterior-only 3D customization interface to define the configuration, which is stored in the customConfig JSONB field.
 
 24. Digital Signature Capture
 The order placement process includes a digital signature field where customers can type or draw their signature. This signature is stored in the signature TEXT field of the boat_orders table and is used for contract acknowledgment.
@@ -612,7 +613,7 @@ The system defines four user roles: Client, Worker, Admin, and Project Manager. 
 Login: home.html. The boat owner who orders and pays for a boat.
 Capabilities:
 - Place and manage orders through the 7-step order wizard (order.html): build type selection (standard/custom), customer information, acknowledgment questions, guideline review, contract schedule selection with calendar, order summary, and digital signature.
-- Customize a boat via the 2D/3D boat customization interface (boatcust.html).
+- Customize a boat through the exterior-only 3D boat customization interface (boatcust.html).
 - Submit payments with proof-of-payment upload (payment.html).
 - Track only their own boat: order status, progress percentage, milestones, progress photos, notifications, and cancellation requests.
 - Manage their profile (profile.html) and browse the boat catalog (boat.html).

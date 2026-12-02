@@ -758,7 +758,7 @@ function getCustomInfoHTML() {
 
         <div class="info-section">
             <h4><i class="fa-solid fa-wand-magic-sparkles"></i> Customization Process</h4>
-            <p>Our 3D Boat Customizer lets you personalize the look and finish of your boat — dimensions, engine type, hull and accent colors, boat name lettering, and a custom flag (or the Philippine flag). All selections are previewed in real time. Once you submit your design, it enters the engineering review process.</p>
+            <p>Our 3D Boat Customizer lets you preview the exterior look of your boat — dimensions, hull and accent colors, boat name lettering, and a custom flag (or the Philippine flag). Engine selection is handled as the standard engine package for your chosen boat model and is not visualized in 3D. Once you submit your design, it enters the engineering review process.</p>
         </div>
 
         <div class="info-section">

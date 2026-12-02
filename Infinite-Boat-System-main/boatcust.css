@@ -171,6 +171,17 @@ body{
     font-weight:600;
 }
 
+.spec-ref{
+
+    display:block;
+
+    margin-top:6px;
+
+    font-size:11px;
+
+    color:#94a3b8;
+}
+
 select{
 
     width:100%;
@@ -586,12 +597,14 @@ select{
 }
 
 /* =========================================================
-   SAFETY CARD
+   PREVIEW DISCLAIMER CARD
 ========================================================= */
 
-.safety-card{
+.preview-note-card{
 
-    background:white;
+    background:#f8fafc;
+
+    border:2px solid #dbeafe;
 
     border-radius:24px;
 
@@ -603,45 +616,232 @@ select{
     0 5px 20px rgba(0,0,0,0.05);
 }
 
-.safety-card h3{
+.preview-note-card h3{
+
+    margin-bottom:12px;
+
+    font-size:15px;
+
+    font-weight:800;
+
+    letter-spacing:0.06em;
+
+    color:#1f3760;
+}
+
+.preview-note-card p{
+
+    line-height:1.7;
+
+    font-size:13px;
+
+    color:#475569;
+}
+
+/* =========================================================
+   DIMENSION CHECK CARD
+========================================================= */
+
+.dimension-check-card{
+
+    background:white;
+
+    border:2px solid #dbeafe;
+
+    border-radius:24px;
+
+    padding:22px;
+
+    margin-bottom:20px;
+
+    box-shadow:
+    0 5px 20px rgba(0,0,0,0.05);
+}
+
+.dimension-check-card.is-good{
+
+    border-color:#bbf7d0;
+}
+
+.dimension-check-card.is-warning{
+
+    border-color:#fde68a;
+}
+
+.dimension-check-card.is-outside{
+
+    border-color:#fecaca;
+}
+
+.dimension-check-card h3{
+
+    margin-bottom:12px;
+
+    font-size:15px;
+
+    font-weight:800;
+
+    letter-spacing:0.06em;
+
+    color:#1f3760;
+}
+
+.dimension-status{
+
+    margin-bottom:16px;
+
+    font-size:13px;
+
+    font-weight:700;
+
+    line-height:1.5;
+
+    color:#16a34a;
+}
+
+.dimension-check-card.is-warning .dimension-status{
+
+    color:#b45309;
+}
+
+.dimension-check-card.is-outside .dimension-status{
+
+    color:#b91c1c;
+}
+
+.dimension-metrics{
+
+    display:grid;
+
+    grid-template-columns:repeat(3,1fr);
+
+    gap:8px;
+
+    margin-bottom:16px;
+}
+
+.dimension-metric{
+
+    background:#f8fafc;
+
+    border-radius:14px;
+
+    padding:10px;
+
+    text-align:center;
+}
+
+.dimension-metric > span{
+
+    display:block;
+
+    font-size:10px;
+
+    font-weight:600;
+
+    color:#94a3b8;
+
+    text-transform:uppercase;
+
+    letter-spacing:0.04em;
+}
+
+.dimension-metric strong{
+
+    display:block;
+
+    margin:4px 0;
+
+    font-size:15px;
+
+    color:#1f3760;
+}
+
+.dimension-metric small{
+
+    display:block;
+
+    font-size:10px;
+
+    color:#94a3b8;
+}
+
+.dimension-gauge{
 
     margin-bottom:12px;
 }
 
-.safety-card p{
+.dimension-gauge-track{
 
-    line-height:1.7;
+    position:relative;
 
-    margin-bottom:22px;
+    height:8px;
+
+    border-radius:999px;
+
+    background:#e2e8f0;
 }
 
-/* =========================================================
-   SCORE
-========================================================= */
+.dimension-gauge-zone{
 
-.score-circle{
+    position:absolute;
 
-    width:160px;
+    top:0;
 
-    height:160px;
+    bottom:0;
+
+    left:37.5%;
+
+    right:37.5%;
+
+    border-radius:999px;
+
+    background:#bbf7d0;
+}
+
+.dimension-gauge-marker{
+
+    position:absolute;
+
+    top:50%;
+
+    left:50%;
+
+    width:14px;
+
+    height:14px;
 
     border-radius:50%;
 
-    border:10px solid #22c55e;
+    background:#2563eb;
+
+    border:2px solid white;
+
+    transform:translate(-50%,-50%);
+
+    box-shadow:0 1px 4px rgba(15,23,42,0.3);
+}
+
+.dimension-gauge-scale{
 
     display:flex;
 
-    align-items:center;
+    justify-content:space-between;
 
-    justify-content:center;
+    margin-top:6px;
 
-    margin:auto;
+    font-size:10px;
 
-    font-size:42px;
+    color:#94a3b8;
+}
 
-    font-weight:800;
+.dimension-disclaimer{
 
-    color:#111827;
+    font-size:11px;
+
+    line-height:1.6;
+
+    color:#94a3b8;
 }
 
 /* =========================================================
@@ -749,16 +949,6 @@ select{
 .submit-review-btn:hover
 {
     transform:translateY(-2px);
-}
-
-.submit-review-btn.is-disabled,
-.submit-review-btn.is-disabled:hover
-{
-    opacity:0.5;
-    cursor:not-allowed;
-    transform:none;
-    filter:grayscale(0.6);
-    box-shadow:none;
 }
 
 /* =========================================================

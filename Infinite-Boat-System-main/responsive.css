@@ -352,7 +352,6 @@ img, video, canvas { max-width: 100%; }
   .kpi-value,
   .total-price,
   .boat-preview .price,
-  .score-circle,
   .donut-label { font-size: clamp(20px, 5.2vw, 32px) !important; }
 
   /* Card, modal, and section headings.
@@ -415,8 +414,7 @@ img, video, canvas { max-width: 100%; }
   .summary-card p,
   .summary-card h2,
   .dd-stat-num,
-  .total-price,
-  .score-circle { font-size: 20px !important; }
+  .total-price { font-size: 20px !important; }
 }
 
 /* Respect users who prefer less motion. */

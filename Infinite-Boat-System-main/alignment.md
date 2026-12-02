@@ -9,7 +9,7 @@
 | Area | Status | Notes |
 |---|---|---|
 | **Boat Ordering System** | ✅ Done | Full order workflow: Pending → Approved → Construction → Completed |
-| **Custom Build (2D Configurator)** | ⚠️ Partial | 2D Canvas, not actual 3D. Will upgrade to Three.js/WebGL next phase |
+| **Custom Build (3D Exterior Preview)** | ✅ Done | Three.js/WebGL exterior-only preview: dimensions, body/hull, roof, lower-hull, and rail colors, boat name, flag, and 3D background, plus an advisory length/beam dimension check. Interior, engine, seating, and lighting are not visualized; a standard engine package is handled internally for pricing/BOM. |
 | **Payment Management** | ✅ Done | Bank details, company account info, approve/reject, payment steps, success feedback |
 | **Admin Dashboard** | ✅ Done | Analytics cards, live projects, recent payments, inventory alerts, notifications |
 | **Customer Project View** | ✅ Done | 6-tab panel: Progress, Activity, Materials, Timeline, Delivery, Payments |
@@ -95,7 +95,6 @@ CREATE TABLE public.project_tasks (
 
 ## 4. Future (Next Phase)
 
-- **Immersive 3D Customization** — Upgrade from 2D Canvas to Three.js/WebGL with orbit controls and 3D model loading
 - **Real-time WebSocket updates** — Live progress notifications without page refresh
 - **Photo uploads per progress update** — Construction photo gallery per order
 

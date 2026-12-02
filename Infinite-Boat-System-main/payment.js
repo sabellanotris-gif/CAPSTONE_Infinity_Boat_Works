@@ -733,12 +733,17 @@ payNowBtn.addEventListener(
                 } else {
                     document.getElementById("previewCustomLegacy").style.display = "block";
                     document.getElementById("previewEngine").textContent = "₱" + (cfg.engine ? Number(String(cfg.engine).replace(/[₱,]/g,"")).toLocaleString() : "0");
-                    document.getElementById("previewSeats").textContent = cfg.seats || "N/A";
+                    document.getElementById("previewSeats").textContent = cfg.seats || "";
                     document.getElementById("previewLed").textContent = "₱" + (cfg.led ? Number(String(cfg.led).replace(/[₱,]/g,"")).toLocaleString() : "0");
+                    document.getElementById("previewEngineRow").style.display = cfg.engine !== undefined && cfg.engine !== null && cfg.engine !== "" ? "" : "none";
+                    document.getElementById("previewSeatsRow").style.display = cfg.seats ? "" : "none";
+                    document.getElementById("previewLedRow").style.display = cfg.led ? "" : "none";
                     document.getElementById("previewCustomItems").style.display = "none";
                 }
                 document.getElementById("previewHullColor").textContent = cfg.hullColorName || cfg.color || "N/A";
-                document.getElementById("previewFloorColor").textContent = cfg.floorColorName || cfg.deckColorName || "N/A";
+                const floorColorName = cfg.floorColorName || cfg.deckColorName || "";
+                document.getElementById("previewFloorRow").style.display = floorColorName ? "" : "none";
+                document.getElementById("previewFloorColor").textContent = floorColorName;
                 document.getElementById("previewRoofColor").textContent = cfg.roofColorName || "N/A";
                 const previewBoatNameEl = document.getElementById("previewBoatName");
                 if (previewBoatNameEl) previewBoatNameEl.textContent = cfg.boatName || "None";
@@ -953,11 +958,13 @@ document.getElementById("proceedPaymentBtn")?.addEventListener("click", async ()
             });
         } else {
             receiptHtml += '<div><strong>Engine:</strong> ₱' + (cfg.engine ? Number(String(cfg.engine).replace(/[₱,]/g,"")).toLocaleString() : "0") + '</div>';
-            receiptHtml += '<div><strong>Seats:</strong> ' + (cfg.seats || "N/A") + '</div>';
-            receiptHtml += '<div><strong>LED:</strong> ₱' + (cfg.led ? Number(String(cfg.led).replace(/[₱,]/g,"")).toLocaleString() : "0") + '</div>';
+            if (cfg.seats) receiptHtml += '<div><strong>Seats:</strong> ' + cfg.seats + '</div>';
+            if (cfg.led) receiptHtml += '<div><strong>LED:</strong> ₱' + Number(String(cfg.led).replace(/[₱,]/g,"")).toLocaleString() + '</div>';
         }
         receiptHtml += '<div><strong>Hull Color:</strong> ' + (cfg.hullColorName || cfg.color || "N/A") + '</div>';
-        receiptHtml += '<div><strong>Floor Color:</strong> ' + (cfg.floorColorName || cfg.deckColorName || "N/A") + '</div>';
+        if (cfg.floorColorName || cfg.deckColorName) {
+            receiptHtml += '<div><strong>Floor Color:</strong> ' + (cfg.floorColorName || cfg.deckColorName) + '</div>';
+        }
         receiptHtml += '<div><strong>Roof Color:</strong> ' + (cfg.roofColorName || "N/A") + '</div>';
         receiptHtml += '<div><strong>Lower Hull Color:</strong> ' + (cfg.lowerHullColorName || "N/A") + '</div>';
         receiptHtml += '<div><strong>Rail Color:</strong> ' + (cfg.railColorName || "N/A") + '</div>';

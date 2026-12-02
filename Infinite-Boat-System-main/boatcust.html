@@ -44,14 +44,14 @@ rel="stylesheet">
         <div class="boat-preview-card">
 
             <h3>
-                BOAT MODEL
+                3D PREVIEW MODEL
             </h3>
 
-            <img id="boatModelImage" src="./images/b2.png"
-            alt="boat">
+            <img id="boatModelImage" src="./images/1950(preview).png"
+            alt="1950 Passenger Boat">
 
             <p id="boatModelName">
-                Base Boat
+                1950 Passenger Boat
             </p>
 
         </div>
@@ -66,79 +66,51 @@ rel="stylesheet">
 
                 <input type="range"
                 id="lengthRange"
-                min="4"
-                max="30"
+                min="15.6"
+                max="23.4"
                 step="0.1"
-                value="10">
+                value="19.5">
 
                 <span id="lengthValue">
-                    10.0m
+                    19.5m
                 </span>
 
             </div>
+
+            <span class="spec-ref">Standard <span id="lengthStandard">19.5 m</span> · adjustable ±20%</span>
 
         </div>
 
         <div class="control-group">
 
             <label>
-                WIDTH
+                BEAM (WIDTH)
             </label>
 
             <div class="range-box">
 
                 <input type="range"
                 id="widthRange"
-                min="1"
-                max="7.2"
+                min="3.4"
+                max="5"
                 step="0.05"
-                value="2.8">
+                value="4.2">
 
                 <span id="widthValue">
-                    2.8m
+                    4.2m
                 </span>
 
             </div>
 
-        </div>
-
-        <div class="control-group">
-
-            <label>
-                ENGINE BRAND
-            </label>
-
-            <select id="engineBrand">
-            </select>
+            <span class="spec-ref">Standard <span id="widthStandard">4.2 m</span> · adjustable ±20%</span>
 
         </div>
 
-        <div class="control-group">
+        <!-- Engine selection is handled internally as the standard engine for
+             the chosen boat model. It is not an exterior 3D customization. -->
+        <select id="engineBrand" hidden aria-hidden="true" tabindex="-1"></select>
+        <select id="engineHP" hidden aria-hidden="true" tabindex="-1"></select>
 
-            <label>
-                ENGINE POWER
-            </label>
-
-            <select id="engineHP">
-            </select>
-
-        </div>
-
-        <div class="control-group">
-
-            <label>
-                STORAGE
-            </label>
-
-            <select>
-
-                <option>
-                    Medium Storage
-                </option>
-
-            </select>
-
-        </div>
         <div class="color-picker">
 
             <label>
@@ -162,19 +134,6 @@ rel="stylesheet">
             </div>
             <button class="wheel-toggle" type="button" data-wheel="roof" aria-expanded="false">🎨 Custom</button>
             <div class="wheel-panel" id="wheelPanel-roof" hidden></div>
-
-        </div>
-
-        <div class="color-picker">
-
-            <label>
-                FLOOR COLOR
-            </label>
-
-            <div class="colors floor-colors">
-            </div>
-            <button class="wheel-toggle" type="button" data-wheel="floor" aria-expanded="false">🎨 Custom</button>
-            <div class="wheel-panel" id="wheelPanel-floor" hidden></div>
 
         </div>
 
@@ -370,26 +329,72 @@ rel="stylesheet">
     <aside class="sidebar right-sidebar">
 
         <h2>
-            SMART STABILITY ANALYSIS
+            3D EXTERIOR PREVIEW
         </h2>
 
-        <div class="safety-card"
-        id="safetyBox">
+        <div class="preview-note-card">
 
             <h3>
-                SAFE & BALANCED
+                PREVIEW ONLY
             </h3>
 
             <p>
-                Great! Your current configuration
-                is within safe limits.
+                This 3D view previews the exterior finish only — colors,
+                dimensions, lettering, and flag. Interior, engine, and
+                lighting are not visualized. Final specifications are
+                subject to engineering review.
             </p>
 
-            <div class="score-circle">
+        </div>
 
-                92%
+        <div class="dimension-check-card is-good" id="dimensionCheckCard">
+
+            <h3>
+                DIMENSION CHECK
+            </h3>
+
+            <p class="dimension-status" id="dimensionStatus">
+                Within standard proportions
+            </p>
+
+            <div class="dimension-metrics">
+
+                <div class="dimension-metric">
+                    <span>Length</span>
+                    <strong><span id="dcLength">19.5</span> m</strong>
+                    <small>Standard <span id="dcLengthStd">19.5</span> m</small>
+                </div>
+
+                <div class="dimension-metric">
+                    <span>Beam</span>
+                    <strong><span id="dcBeam">4.2</span> m</strong>
+                    <small>Standard <span id="dcBeamStd">4.2</span> m</small>
+                </div>
+
+                <div class="dimension-metric">
+                    <span>Length / Beam</span>
+                    <strong id="dcRatio">4.64</strong>
+                    <small>Standard <span id="dcRatioStd">4.64</span></small>
+                </div>
 
             </div>
+
+            <div class="dimension-gauge">
+                <div class="dimension-gauge-track">
+                    <span class="dimension-gauge-zone"></span>
+                    <span class="dimension-gauge-marker" id="dcMarker"></span>
+                </div>
+                <div class="dimension-gauge-scale">
+                    <span>Lower</span>
+                    <span>Standard</span>
+                    <span>Upper</span>
+                </div>
+            </div>
+
+            <p class="dimension-disclaimer">
+                Dimensional check only — final stability and structural
+                integrity are validated by engineering review.
+            </p>
 
         </div>
 
@@ -402,14 +407,14 @@ rel="stylesheet">
             <div id="priceBreakdown">
                 <div class="summary-row">
                     <span>Base Boat</span>
-                    <span id="basePriceDisplay">₱1,400,000</span>
+                    <span id="basePriceDisplay">₱50,000,000</span>
                 </div>
-                <div class="summary-row" id="dimensExtensionRow" style="display:none">
+                <div class="summary-row" id="dimensExtensionRow">
                     <span>Dimension Extension</span>
                     <span id="dimensExtensionDisplay">₱0</span>
                 </div>
                 <div class="summary-row">
-                    <span>Engine</span>
+                    <span>Standard Engine</span>
                     <span id="enginePriceDisplay">Included</span>
                 </div>
                 <div class="summary-row" id="boatNameRow" style="display:none">
@@ -429,10 +434,6 @@ rel="stylesheet">
                     <span id="roofColorPriceDisplay">Default Roof</span>
                 </div>
                 <div class="summary-row">
-                    <span>Floor Color</span>
-                    <span id="floorColorPriceDisplay">Teak Wood</span>
-                </div>
-                <div class="summary-row">
                     <span>Lower Hull Color</span>
                     <span id="lowerHullColorPriceDisplay">Default</span>
                 </div>
@@ -447,12 +448,11 @@ rel="stylesheet">
             <div class="total-price"
             id="totalPrice">
 
-                ₱1,535,000
+                ₱50,000,000
 
             </div>
 
-            <button class="submit-review-btn is-disabled" id="submitReviewBtn" aria-disabled="true"
-                title="Unavailable — configuration is not safe yet. Adjust dimensions.">
+            <button class="submit-review-btn" id="submitReviewBtn" aria-disabled="false">
 
                 <i class="fa-solid fa-paper-plane"></i>
                 Submit for Review

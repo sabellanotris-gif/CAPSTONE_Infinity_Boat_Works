@@ -199,11 +199,11 @@ function renderOrders(filter) {
                         <span>${i.name}: ₱${safeNum(i.amount).toLocaleString()}</span>
                         `).join('') : `
                         <span>Engine: ₱${safeNum(order.customConfig.engine).toLocaleString()}</span>
-                        <span>Seats: ${order.customConfig.seats || 'N/A'}</span>
-                        <span>LED: ₱${safeNum(order.customConfig.led).toLocaleString()}</span>
+                        ${order.customConfig.seats ? `<span>Seats: ${order.customConfig.seats}</span>` : ''}
+                        ${order.customConfig.led ? `<span>LED: ₱${safeNum(order.customConfig.led).toLocaleString()}</span>` : ''}
                         `}
                         <span>Hull Color: ${order.customConfig.hullColorName || order.customConfig.color || 'N/A'}</span>
-                        <span>Floor Color: ${order.customConfig.floorColorName || order.customConfig.deckColorName || 'N/A'}</span>
+                        ${order.customConfig.floorColorName || order.customConfig.deckColorName ? `<span>Floor Color: ${order.customConfig.floorColorName || order.customConfig.deckColorName}</span>` : ''}
                         <span>Roof Color: ${order.customConfig.roofColorName || 'N/A'}</span>
                         <span>Lower Hull Color: ${order.customConfig.lowerHullColorName || 'N/A'}</span>
                         <span>Rail Color: ${order.customConfig.railColorName || 'N/A'}</span>
@@ -667,11 +667,13 @@ function viewOrder(index) {
             });
         } else {
             html += '<div><strong>Engine</strong><p>₱' + safeNum(order.customConfig.engine).toLocaleString() + '</p></div>';
-            html += '<div><strong>Seats</strong><p>' + (order.customConfig.seats || 'N/A') + '</p></div>';
-            html += '<div><strong>LED</strong><p>₱' + safeNum(order.customConfig.led).toLocaleString() + '</p></div>';
+            if (order.customConfig.seats) html += '<div><strong>Seats</strong><p>' + order.customConfig.seats + '</p></div>';
+            if (order.customConfig.led) html += '<div><strong>LED</strong><p>₱' + safeNum(order.customConfig.led).toLocaleString() + '</p></div>';
         }
         html += '<div><strong>Hull Color</strong><p>' + (order.customConfig.hullColorName || order.customConfig.color || 'N/A') + '</p></div>';
-        html += '<div><strong>Floor Color</strong><p>' + (order.customConfig.floorColorName || order.customConfig.deckColorName || 'N/A') + '</p></div>';
+        if (order.customConfig.floorColorName || order.customConfig.deckColorName) {
+            html += '<div><strong>Floor Color</strong><p>' + (order.customConfig.floorColorName || order.customConfig.deckColorName) + '</p></div>';
+        }
         html += '<div><strong>Roof Color</strong><p>' + (order.customConfig.roofColorName || 'N/A') + '</p></div>';
         html += '<div><strong>Lower Hull Color</strong><p>' + (order.customConfig.lowerHullColorName || 'N/A') + '</p></div>';
         html += '<div><strong>Rail Color</strong><p>' + (order.customConfig.railColorName || 'N/A') + '</p></div>';

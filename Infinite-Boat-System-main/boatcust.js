@@ -1,6 +1,6 @@
 import { supabase, handleDbError, sendEmailNotification, getCustomerIdentity, landingForRole, ADMIN_EMAIL } from "./supabase.js";
 import { getBoatSpecs } from "./boatData.js";
-import { showThreeView, setDeckColor, setFloorColor, setLowerHullColor, setRailColor, setBodyColor, setRoofColor, setThreeBackground, rotateThree, zoomThree, resetThree, setAutoRotateListener, captureThreePreview, setDimensions, setBoatName, setBoatFlag, setNameTransformListener } from "./boat3d.js";
+import { showThreeView, setLowerHullColor, setRailColor, setBodyColor, setRoofColor, setThreeBackground, rotateThree, zoomThree, resetThree, setAutoRotateListener, captureThreePreview, setDimensions, setBoatName, setBoatFlag, setNameTransformListener } from "./boat3d.js";
 import { createColorWheel } from "./colorWheel.js";
 
 // Staff must not browse the customer boat composer. Customers and unauthenticated
@@ -32,11 +32,16 @@ const DEFAULT_BODY_HEX = '#ffffff';
 const DEFAULT_LOWER_HULL_HEX = '#2563eb';
 const DEFAULT_RAIL_HEX = '#F0F0F0';
 const DEFAULT_ROOF_HEX = '#D9DDE0';
-const DEFAULT_FLOOR_HEX = '#8B7355';
 const DEFAULT_BACKGROUND_HEX = '#87ceeb';
 // Lettering defaults: 100% size, sitting right above the lower hull.
 const DEFAULT_NAME_SIZE = 100;
 const DEFAULT_NAME_POSITION = 0;
+
+// The 3D viewer always renders the 1950 passenger boat model, so preview
+// mode (no order draft) falls back to that boat for specs, pricing and the
+// model card instead of the generic 10m x 2.8m defaults.
+const PREVIEW_MODEL_NAME = '1950 Passenger Boat';
+const PREVIEW_MODEL_IMAGE = './images/1950(preview).png';
 
 // Free, visual-only presets for the 3D stage. They are never priced and are
 // not part of the saved boat configuration.
@@ -62,17 +67,15 @@ const PRESET_COLORS = [
 ];
 
 // Flat fee for a custom wheel color in sections that are not covered by
-// boat-type paint pricing (Roof / Floor / Rail).
+// boat-type paint pricing (Roof / Rail).
 const CUSTOM_SECTION_PAINT_PRICE = 8000;
 
 let hullColor = DEFAULT_BODY_HEX;
-let deckColor = DEFAULT_FLOOR_HEX;
 let roofColor = DEFAULT_ROOF_HEX;
 let lowerHullColor = DEFAULT_LOWER_HULL_HEX;
 let railColor = DEFAULT_RAIL_HEX;
 let backgroundHex = DEFAULT_BACKGROUND_HEX;
 let colorPrice = 0;
-let deckColorPrice = 0;
 let roofColorPrice = 0;
 let lowerHullColorPrice = 0;
 let railColorPrice = 0;
@@ -118,10 +121,6 @@ function isRoofDefault(hex) {
   return sameColor(hex, DEFAULT_ROOF_HEX);
 }
 
-function isFloorDefault(hex) {
-  return sameColor(hex, DEFAULT_FLOOR_HEX);
-}
-
 function presetNameFor(hex) {
   const match = PRESET_COLORS.find(p => sameColor(p.hex, hex));
   return match ? match.name : 'Custom Paint';
@@ -138,8 +137,6 @@ function getSectionColorPrice(section, hex) {
       return isDefaultLowerHullColor(hex) ? 0 : getHullColorPricing();
     case 'roof':
       return isRoofDefault(hex) ? 0 : CUSTOM_SECTION_PAINT_PRICE;
-    case 'floor':
-      return isFloorDefault(hex) ? 0 : CUSTOM_SECTION_PAINT_PRICE;
     case 'rail':
       return isDefaultRailColor(hex) ? 0 : CUSTOM_SECTION_PAINT_PRICE;
     default:
@@ -147,12 +144,11 @@ function getSectionColorPrice(section, hex) {
   }
 }
 
-// Registry describing the five color sections; shared by the preset swatch
-// builder, the custom wheels and the revision-mode restore path.
+// Registry describing the four exterior color sections; shared by the preset
+// swatch builder, the custom wheels and the revision-mode restore path.
 const COLOR_SECTIONS = [
   { key: 'hull', containerSelector: '.colors.hull-colors', getHex: () => hullColor, setHex: (v) => { hullColor = v; }, defaultHex: DEFAULT_BODY_HEX, apply3D: (v) => { if (typeof setBodyColor === 'function') setBodyColor(v); } },
   { key: 'roof', containerSelector: '.colors.roof-colors', getHex: () => roofColor, setHex: (v) => { roofColor = v; }, defaultHex: DEFAULT_ROOF_HEX, apply3D: (v) => { if (typeof setRoofColor === 'function') setRoofColor(v); } },
-  { key: 'floor', containerSelector: '.colors.floor-colors', getHex: () => deckColor, setHex: (v) => { deckColor = v; }, defaultHex: DEFAULT_FLOOR_HEX, apply3D: (v) => { if (typeof setFloorColor === 'function') setFloorColor(v); else setDeckColor(v); } },
   { key: 'lower-hull', containerSelector: '.colors.lower-hull-colors', getHex: () => lowerHullColor, setHex: (v) => { lowerHullColor = v; }, defaultHex: DEFAULT_LOWER_HULL_HEX, apply3D: (v) => { if (typeof setLowerHullColor === 'function') setLowerHullColor(v); } },
   { key: 'rail', containerSelector: '.colors.rail-colors', getHex: () => railColor, setHex: (v) => { railColor = v; }, defaultHex: DEFAULT_RAIL_HEX, apply3D: (v) => { if (typeof setRailColor === 'function') setRailColor(v); } },
 ];
@@ -256,6 +252,12 @@ function getDraftBoatName() {
   try { return JSON.parse(localStorage.getItem('customBuildDraft'))?.boatData?.name || ''; } catch (e) { return ''; }
 }
 
+// Active boat for specs/pricing: the ordered boat when a draft exists,
+// otherwise the fixed model shown in the 3D preview.
+function getActiveBoatName() {
+  return getDraftBoatName() || PREVIEW_MODEL_NAME;
+}
+
 function parseSpecMeters(str) {
   const n = parseFloat(str);
   return isNaN(n) ? null : n;
@@ -268,35 +270,43 @@ function getOriginalPrice() {
     ? parseFloat(String(draft.boatData.price).replace(/[^0-9.]/g, ''))
     : 0;
   if (fromDraft > 0) return fromDraft;
-  const specs = getBoatSpecs(getDraftBoatName());
+  const specs = getBoatSpecs(getActiveBoatName()) || getBoatSpecs(PREVIEW_MODEL_NAME);
   const fromSpecs = specs?.basePrice ? parseFloat(String(specs.basePrice).replace(/[^0-9.]/g, '')) : 0;
-  return fromSpecs > 0 ? fromSpecs : 1400000;
+  return fromSpecs > 0 ? fromSpecs : 0;
 }
 
 function isPassengerBoatName(name) {
   return /passenger/i.test(name || '');
 }
 
-function applyBoatSpecDefaults() {
-  if (revisionOrderId) return;
-  const name = getDraftBoatName();
-  const specs = getBoatSpecs(name);
+function applyBoatSpecDefaults({ force = false } = {}) {
+  const name = getActiveBoatName();
+  const specs = getBoatSpecs(name) || getBoatSpecs(PREVIEW_MODEL_NAME);
   if (!specs) return;
   const stdLength = parseSpecMeters(specs.length);
   const stdWidth = parseSpecMeters(specs.breadth);
+  const setValues = force || !revisionOrderId;
   if (stdLength) {
     lengthRange.min = Math.round(stdLength * 0.8 * 10) / 10;
     lengthRange.max = Math.round(stdLength * 1.2 * 10) / 10;
     lengthRange.step = 0.1;
-    lengthRange.value = stdLength;
-    lengthValue.textContent = stdLength + 'm';
+    if (setValues) {
+      lengthRange.value = stdLength;
+      lengthValue.textContent = stdLength + 'm';
+    }
+    const standardEl = document.getElementById('lengthStandard');
+    if (standardEl) standardEl.textContent = stdLength + ' m';
   }
   if (stdWidth) {
     widthRange.min = Math.round(stdWidth * 0.8 * 10) / 10;
     widthRange.max = Math.round(stdWidth * 1.2 * 10) / 10;
     widthRange.step = 0.05;
-    widthRange.value = stdWidth;
-    widthValue.textContent = stdWidth + 'm';
+    if (setValues) {
+      widthRange.value = stdWidth;
+      widthValue.textContent = stdWidth + 'm';
+    }
+    const standardEl = document.getElementById('widthStandard');
+    if (standardEl) standardEl.textContent = stdWidth + ' m';
   }
 }
 
@@ -317,7 +327,7 @@ function parseSpecTotalHp(specs) {
 }
 
 function getVisibleEngines() {
-  const name = getDraftBoatName();
+  const name = getActiveBoatName();
   if (!isPassengerBoatName(name)) {
     return inventoryItems.engines.filter(e => !e.metadata?.forPassenger);
   }
@@ -347,7 +357,7 @@ function applyDefaultEngineSelection() {
   if (revisionOrderId) return;
   const visible = getVisibleEngines();
   if (visible.length === 0) return;
-  const name = getDraftBoatName();
+  const name = getActiveBoatName();
   let target = null;
   if (isPassengerBoatName(name)) {
     const totalHp = parseSpecTotalHp(getBoatSpecs(name));
@@ -380,10 +390,9 @@ const BOAT_PRICING = {
 };
 
 function getBoatPricing() {
-  const draft = JSON.parse(localStorage.getItem('customBuildDraft'));
-  const name = draft?.boatData?.name || '';
+  const name = getActiveBoatName();
   const match = Object.keys(BOAT_PRICING).find(k => name.toLowerCase().includes(k.toLowerCase().split(' ')[0]));
-  return match ? BOAT_PRICING[match] : { rate: 50000, stdLength: 10, stdWidth: 2.8 };
+  return match ? BOAT_PRICING[match] : BOAT_PRICING[PREVIEW_MODEL_NAME];
 }
 const NAME_LETTERING_PRICE = 15000;
 const FLAG_PRICE = 3500;
@@ -404,7 +413,6 @@ let boatNamePositionPercent = DEFAULT_NAME_POSITION;
 let boatNameY = null;
 
 const totalPrice = document.getElementById('totalPrice');
-const safetyBox = document.getElementById('safetyBox');
 const boatNameText = document.getElementById('boatNameText');
 const boatNameFont = document.getElementById('boatNameFont');
 const boatNameColorsBox = document.getElementById('boatNameColors');
@@ -684,7 +692,6 @@ async function loadOptions() {
   if (!revisionOrderId) {
     if (typeof setBodyColor === 'function') setBodyColor(hullColor);
     if (typeof setRoofColor === 'function') setRoofColor(roofColor);
-    if (typeof setFloorColor === 'function') setFloorColor(deckColor);
     if (typeof setLowerHullColor === 'function') setLowerHullColor(lowerHullColor);
     if (typeof setRailColor === 'function') setRailColor(railColor);
   }
@@ -692,65 +699,13 @@ async function loadOptions() {
   refreshSummary();
 }
 
-// Smart Stability Analysis -------------------------------------------
-// Single source of truth for the length-to-width safety check. Used by
-// the safety panel, the submit-button gate and the submit guard so a
-// configuration that fails the analysis can never be submitted.
-function evaluateStability(len, wid) {
-  const safeRatio = len / wid;
-  let score = 92;
-  if (safeRatio < 2.5 || safeRatio > 6) score = 55;
-  else if (safeRatio < 3 || safeRatio > 5) score = 70;
-  return { score, ratio: safeRatio };
-}
-
-function getSafetyBlockInfo(len, wid) {
-  const { score } = evaluateStability(len, wid);
-  const reasons = [];
-  if (score < 80) reasons.push('stability');
-  return { blocked: reasons.length > 0, reasons, score };
-}
-
-// Greys out the submit button while the configuration is unsafe. The
-// button stays in the tab order on purpose (aria-disabled instead of the
-// disabled attribute) so clicking/keypressing it can show the toast that
-// explains why submission is blocked.
-function updateSubmitGate(len, wid) {
-  const submitReviewBtn = document.getElementById('submitReviewBtn');
-  if (!submitReviewBtn) return;
-  const { blocked } = getSafetyBlockInfo(len, wid);
-  submitReviewBtn.classList.toggle('is-disabled', blocked);
-  submitReviewBtn.setAttribute('aria-disabled', blocked ? 'true' : 'false');
-  if (blocked) {
-    submitReviewBtn.title = 'Unavailable — configuration is not safe yet. Adjust dimensions.';
-  } else {
-    submitReviewBtn.removeAttribute('title');
-  }
-}
-
-function showSafetyBlockToasts(reasons) {
-  const messages = [];
-  if (reasons.includes('stability')) {
-    messages.push({
-      title: 'Unsafe Configuration',
-      text: 'The current length-to-width ratio is outside the safe range for this boat. Adjust the dimensions until the Smart Stability Analysis shows SAFE & BALANCED (92%) before submitting.',
-      variant: 'warning',
-      duration: 3600,
-    });
-  }
-  return messages.reduce(
-    (chain, msg) => chain.then(() => showToast(msg)),
-    Promise.resolve()
-  );
-}
-
 // Dimension factors relative to the designed boat. Used both to stretch
 // the 3D model and to keep the submitted preview consistent with what the
 // customer configured.
 function getDimensionFactors() {
-  const specs = getBoatSpecs(getDraftBoatName());
-  const refLen = parseSpecMeters(specs?.length) || 10;
-  const refBeam = parseSpecMeters(specs?.breadth) || 2.8;
+  const specs = getBoatSpecs(getActiveBoatName()) || getBoatSpecs(PREVIEW_MODEL_NAME);
+  const refLen = parseSpecMeters(specs?.length) || 19.5;
+  const refBeam = parseSpecMeters(specs?.breadth) || 4.2;
   const len = parseFloat(lengthRange.value);
   const wid = parseFloat(widthRange.value);
   const clamp = (v) => Math.min(1.2, Math.max(0.8, v));
@@ -771,6 +726,63 @@ function refreshSummary() {
   const engineVal = parseInt(engineHP.value);
   updateSummary(len, wid, engineVal);
   applyDimensionsTo3D();
+  updateDimensionCheck();
+}
+
+// Advisory dimension/proportion check. Uses the active boat's standard
+// length and beam; it is not a stability or structural analysis.
+function updateDimensionCheck() {
+  const card = document.getElementById('dimensionCheckCard');
+  if (!card) return;
+
+  const specs = getBoatSpecs(getActiveBoatName()) || getBoatSpecs(PREVIEW_MODEL_NAME);
+  const stdLength = parseSpecMeters(specs?.length) || 19.5;
+  const stdBeam = parseSpecMeters(specs?.breadth) || 4.2;
+  const len = parseFloat(lengthRange.value) || stdLength;
+  const beam = parseFloat(widthRange.value) || stdBeam;
+  const stdRatio = stdBeam > 0 ? stdLength / stdBeam : 0;
+  const ratio = beam > 0 ? len / beam : 0;
+
+  const lengthDev = stdLength > 0 ? Math.abs(len - stdLength) / stdLength : 0;
+  const beamDev = stdBeam > 0 ? Math.abs(beam - stdBeam) / stdBeam : 0;
+
+  let state = 'good';
+  let status = 'Within standard proportions';
+
+  const outsideRatio = stdRatio > 0 && (ratio < stdRatio * 0.75 || ratio > stdRatio * 1.30);
+  const nearRatio = stdRatio > 0 && (ratio < stdRatio * 0.90 || ratio > stdRatio * 1.10);
+
+  if (lengthDev > 0.20 || beamDev > 0.20 || outsideRatio) {
+    state = 'outside';
+    status = 'Outside recommended proportions — engineering review required';
+  } else if (lengthDev > 0.10 || beamDev > 0.10 || nearRatio) {
+    state = 'warning';
+    status = 'Near the recommended limit — engineering review advised';
+  }
+
+  card.classList.remove('is-good', 'is-warning', 'is-outside');
+  card.classList.add('is-' + state);
+
+  const setText = (id, value) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = value;
+  };
+  const fmtMeters = (value) => String(Math.round(value * 100) / 100);
+  setText('dimensionStatus', status);
+  setText('dcLength', fmtMeters(len));
+  setText('dcBeam', fmtMeters(beam));
+  setText('dcRatio', ratio.toFixed(2));
+  setText('dcLengthStd', fmtMeters(stdLength));
+  setText('dcBeamStd', fmtMeters(stdBeam));
+  setText('dcRatioStd', stdRatio.toFixed(2));
+
+  const marker = document.getElementById('dcMarker');
+  if (marker) {
+    const min = stdRatio * 0.6;
+    const max = stdRatio * 1.4;
+    const pct = max > min ? Math.min(100, Math.max(0, ((ratio - min) / (max - min)) * 100)) : 50;
+    marker.style.left = pct + '%';
+  }
 }
 
 function updateSummary(len, wid, engineVal) {
@@ -781,17 +793,16 @@ function updateSummary(len, wid, engineVal) {
   const extraArea = Math.max(0, customArea - stdArea);
   const extensionCost = Math.round(pricing.rate * extraArea / 1000) * 1000;
   const basePrice = originalPrice + extensionCost;
-  const enginePrice = parseInt(engineHP.value);
+  const enginePrice = parseInt(engineHP.value) || 0;
   const { nameFee, flagFee } = computeNameFlagFees();
   // Prices come from the shared preset/wheel rules: each section default is
   // free, every other color (including arbitrary wheel colors) is charged
   // like a non-default preset.
   colorPrice = getSectionColorPrice('hull', hullColor);
-  deckColorPrice = getSectionColorPrice('floor', deckColor);
   roofColorPrice = getSectionColorPrice('roof', roofColor);
   railColorPrice = getSectionColorPrice('rail', railColor);
   lowerHullColorPrice = getSectionColorPrice('lower-hull', lowerHullColor);
-  const total = basePrice + enginePrice + colorPrice + deckColorPrice + roofColorPrice + lowerHullColorPrice + railColorPrice + nameFee + flagFee;
+  const total = basePrice + enginePrice + colorPrice + roofColorPrice + lowerHullColorPrice + railColorPrice + nameFee + flagFee;
 
   totalPrice.textContent = '₱' + total.toLocaleString();
 
@@ -799,12 +810,8 @@ function updateSummary(len, wid, engineVal) {
   if (basePriceDisplay) basePriceDisplay.textContent = '₱' + originalPrice.toLocaleString();
   const dimensExtensionRow = document.getElementById('dimensExtensionRow');
   const dimensExtensionDisplay = document.getElementById('dimensExtensionDisplay');
-  if (extensionCost > 0) {
-    dimensExtensionRow.style.display = 'flex';
-    dimensExtensionDisplay.textContent = '₱' + extensionCost.toLocaleString();
-  } else {
-    dimensExtensionRow.style.display = 'none';
-  }
+  if (dimensExtensionRow) dimensExtensionRow.style.display = 'flex';
+  if (dimensExtensionDisplay) dimensExtensionDisplay.textContent = '₱' + extensionCost.toLocaleString();
   const enginePriceDisplay = document.getElementById('enginePriceDisplay');
   if (enginePriceDisplay) enginePriceDisplay.textContent = enginePrice > 0 ? '₱' + enginePrice.toLocaleString() : 'Included';
   const nameFeeRow = boatNameRow;
@@ -826,12 +833,6 @@ function updateSummary(len, wid, engineVal) {
       ? 'Default Roof'
       : presetNameFor(roofColor) + (roofColorPrice > 0 ? ' ₱' + roofColorPrice.toLocaleString() : '');
   }
-  const floorColorPriceDisplay = document.getElementById('floorColorPriceDisplay');
-  if (floorColorPriceDisplay) {
-    floorColorPriceDisplay.textContent = isFloorDefault(deckColor)
-      ? 'Default Floor'
-      : presetNameFor(deckColor) + (deckColorPrice > 0 ? ' ₱' + deckColorPrice.toLocaleString() : '');
-  }
   const lowerHullColorPriceDisplay = document.getElementById('lowerHullColorPriceDisplay');
   if (lowerHullColorPriceDisplay) {
     lowerHullColorPriceDisplay.textContent = isDefaultLowerHullColor(lowerHullColor)
@@ -844,33 +845,6 @@ function updateSummary(len, wid, engineVal) {
       ? 'Default Rail'
       : presetNameFor(railColor) + (railColorPrice > 0 ? ' ₱' + railColorPrice.toLocaleString() : '');
   }
-
-  const stability = evaluateStability(len, wid);
-  const score = stability.score;
-
-  const safetyHeading = safetyBox.querySelector('h3');
-  const safetyText = safetyBox.querySelector('p');
-  const scoreCircle = safetyBox.querySelector('.score-circle');
-
-  if (score >= 80) {
-    safetyHeading.textContent = 'SAFE & BALANCED';
-    safetyHeading.style.color = '#16a34a';
-    safetyText.textContent = 'Great! Your configuration is within safe limits and ready for review.';
-    scoreCircle.style.borderColor = '#22c55e';
-  } else if (score >= 60) {
-    safetyHeading.textContent = 'CAUTION — SUBMISSION BLOCKED';
-    safetyHeading.style.color = '#ca8a04';
-    safetyText.textContent = 'This length-to-width ratio is outside the recommended safe range. Submission is disabled — adjust the dimensions until it returns to SAFE & BALANCED.';
-    scoreCircle.style.borderColor = '#eab308';
-  } else {
-    safetyHeading.textContent = 'UNSTABLE — SUBMISSION BLOCKED';
-    safetyHeading.style.color = '#dc2626';
-    safetyText.textContent = 'Warning: this configuration is unsafe for this boat. Submission is disabled — adjust the length and width until the analysis shows SAFE & BALANCED.';
-    scoreCircle.style.borderColor = '#ef4444';
-  }
-  scoreCircle.textContent = score + '%';
-
-  updateSubmitGate(len, wid);
 }
 
 lengthRange.addEventListener('input', () => {
@@ -946,7 +920,6 @@ document.querySelector('.reset-btn').addEventListener('click', () => {
   resetThree();
   updateThreePlayButton(false);
   hullColor = DEFAULT_BODY_HEX;
-  deckColor = DEFAULT_FLOOR_HEX;
   roofColor = DEFAULT_ROOF_HEX;
   lowerHullColor = DEFAULT_LOWER_HULL_HEX;
   railColor = DEFAULT_RAIL_HEX;
@@ -966,113 +939,6 @@ document.querySelector('.reset-btn').addEventListener('click', () => {
   applyNameFlagTo3D();
   updateColorPreview();
   refreshSummary();
-});
-
-document.getElementById('saveQuoteBtn')?.addEventListener('click', () => {
-  const nameState = getBoatNameState();
-  const flagState = getFlagState();
-  const { nameFee, flagFee } = computeNameFlagFees();
-  const enginePrice = parseInt(engineHP.value);
-  const originalPrice = getOriginalPrice();
-  const len = parseFloat(lengthRange.value);
-  const wid = parseFloat(widthRange.value);
-  const pricing = getBoatPricing();
-  const stdArea = pricing.stdLength * pricing.stdWidth;
-  const customArea = len * wid;
-  const extraArea = Math.max(0, customArea - stdArea);
-  const extensionCost = Math.round(pricing.rate * extraArea / 1000) * 1000;
-  const basePrice = originalPrice + extensionCost;
-  const qDp = getSectionColorPrice('floor', deckColor);
-  const qRP = getSectionColorPrice('roof', roofColor);
-  const qRp = getSectionColorPrice('rail', railColor);
-  const qLHp = getSectionColorPrice('lower-hull', lowerHullColor);
-  colorPrice = getSectionColorPrice('hull', hullColor);
-  const total = basePrice + enginePrice + colorPrice + qDp + qRP + qLHp + qRp + nameFee + flagFee;
-
-  const engineBrandName = engineBrand.value || '';
-  const engineHPText = engineHP.selectedOptions[0]?.textContent || '';
-  const engineDisplayName = engineBrandName && engineHPText && engineHPText !== 'None' ? engineBrandName + ' ' + engineHPText : 'None';
-
-  const qHullName = isDefaultBodyColor(hullColor) ? 'Default' : presetNameFor(hullColor);
-  const qLowerHullName = isDefaultLowerHullColor(lowerHullColor) ? 'Default' : presetNameFor(lowerHullColor);
-  const qFloorName = isFloorDefault(deckColor) ? 'Default Floor' : presetNameFor(deckColor);
-  const qRoofName = isRoofDefault(roofColor) ? 'Default Roof' : presetNameFor(roofColor);
-  const qRailName = isDefaultRailColor(railColor) ? 'Default Rail' : presetNameFor(railColor);
-
-  const items = [
-    { name: 'Base Boat', amount: originalPrice }
-  ];
-  if (extensionCost > 0) {
-    items.push({ name: 'Dimension Extension', amount: extensionCost });
-  }
-  items.push(
-    { name: 'Engine: ' + engineDisplayName, amount: enginePrice }
-  );
-  if (nameFee > 0) {
-    items.push({ name: 'Boat Name: ' + nameState.text + ' (' + nameState.placements.join(', ') + ')', amount: nameFee });
-  }
-  if (flagFee > 0) {
-    items.push({ name: 'Custom Flag (' + (flagState.type === 'ph' ? 'Philippine Flag' : 'Custom Upload') + ') — ' + flagState.placements.join(', '), amount: flagFee });
-  }
-  if (colorPrice > 0) {
-    items.push({ name: 'Hull Paint: ' + qHullName, amount: colorPrice });
-  }
-  if (qDp > 0) {
-    items.push({ name: 'Floor Color: ' + qFloorName, amount: qDp });
-  }
-  if (qRP > 0) {
-    items.push({ name: 'Roof Color: ' + qRoofName, amount: qRP });
-  }
-  if (qLHp > 0) {
-    items.push({ name: 'Lower Hull Color: ' + qLowerHullName, amount: qLHp });
-  }
-  if (qRp > 0) {
-    items.push({ name: 'Rail Color: ' + qRailName, amount: qRp });
-  }
-
-  const config = {
-    length: lengthRange.value,
-    width: widthRange.value,
-    originalPrice: String(originalPrice),
-    extensionCost: String(extensionCost),
-    engineBrand: engineBrandName,
-    engine: engineHP.value,
-    engineItem: engineHP.selectedOptions[0]?.dataset?.id || '',
-    engineName: engineDisplayName,
-    boatName: nameState.text,
-    boatNameFont: nameState.font,
-    boatNameColor: nameState.color,
-    boatNameSize: clampNameSize(boatNameSizePercent),
-    boatNamePosition: clampNamePosition(boatNamePositionPercent),
-    boatNameY: Number.isFinite(boatNameY) ? boatNameY : null,
-    boatNameFee: String(nameFee),
-    flagType: flagState.type,
-    flagImage: flagState.type === 'custom' ? uploadedFlagImage : '',
-    flagPlacements: flagState.placements,
-    flagFee: String(flagFee),
-    color: hullColor,
-    colorPrice: String(colorPrice),
-    hullColorName: qHullName,
-    deckColor: deckColor,
-    deckColorPrice: String(qDp),
-    deckColorName: isFloorDefault(deckColor) ? 'Default Deck' : presetNameFor(deckColor),
-    floorColor: deckColor,
-    floorColorName: qFloorName,
-    roofColor: roofColor,
-    roofColorPrice: String(qRP),
-    roofColorName: qRoofName,
-    lowerHullColor: lowerHullColor,
-    lowerHullColorPrice: String(qLHp),
-    lowerHullColorName: qLowerHullName,
-    railColor: railColor,
-    railColorPrice: String(qRp),
-    railColorName: qRailName,
-    totalPrice: '₱' + total.toLocaleString(),
-    items: items,
-    date: new Date().toISOString()
-  };
-  localStorage.setItem('boatConfig', JSON.stringify(config));
-  alert('Configuration saved! Ready for quotation.');
 });
 
 let revisionOrderId = null;
@@ -1105,9 +971,6 @@ let revisionOrderId = null;
     previewBanner.style.cssText = 'padding:16px;background:#2563eb;color:white;border-radius:12px;margin:16px;text-align:center;font-size:14px;';
     previewBanner.innerHTML = '<i class="fa-solid fa-eye"></i> Preview Mode — <a href="order.html" style="color:#fff;font-weight:700;">Place an order</a> to customize this boat.';
     document.querySelector('.left-sidebar').appendChild(previewBanner);
-
-    const modelEl = document.getElementById('boatModelName');
-    if (modelEl) modelEl.textContent = 'Boat Preview';
   }
 })();
 
@@ -1158,12 +1021,30 @@ async function loadRevisionOrder(orderId) {
   localStorage.setItem("customBuildDraft", JSON.stringify(draft));
   localStorage.setItem("boatConfig", JSON.stringify(cfg));
 
+  // Size the slider ranges to the revision's own boat and seed missing
+  // dimensions with that boat's standard before restoring the saved values.
+  applyBoatSpecDefaults({ force: true });
+
   // Payment method stays fixed from when the order was first placed — it
   // rides along on the draft and is submitted unchanged.
   await waitForOptionsReady();
 
-  if (cfg.length) { lengthRange.value = cfg.length; updateLengthDisplay(); }
-  if (cfg.width) { widthRange.value = cfg.width; updateWidthDisplay(); }
+  // Expand the range when an older order was saved outside the current
+  // ±20% band so its dimensions are restored exactly, not silently clamped.
+  const savedLength = parseFloat(cfg.length);
+  if (Number.isFinite(savedLength)) {
+    if (savedLength < parseFloat(lengthRange.min)) lengthRange.min = savedLength;
+    if (savedLength > parseFloat(lengthRange.max)) lengthRange.max = savedLength;
+    lengthRange.value = savedLength;
+    updateLengthDisplay();
+  }
+  const savedWidth = parseFloat(cfg.width);
+  if (Number.isFinite(savedWidth)) {
+    if (savedWidth < parseFloat(widthRange.min)) widthRange.min = savedWidth;
+    if (savedWidth > parseFloat(widthRange.max)) widthRange.max = savedWidth;
+    widthRange.value = savedWidth;
+    updateWidthDisplay();
+  }
   if (cfg.engineBrand) {
     engineBrand.value = cfg.engineBrand;
     populateEngineHP(cfg.engineBrand);
@@ -1200,7 +1081,6 @@ async function loadRevisionOrder(orderId) {
   }
   applyNameFlagTo3D();
   hullColor = cfg.color || DEFAULT_BODY_HEX;
-  deckColor = cfg.deckColor || cfg.floorColor || DEFAULT_FLOOR_HEX;
   roofColor = cfg.roofColor || DEFAULT_ROOF_HEX;
   lowerHullColor = cfg.lowerHullColor || DEFAULT_LOWER_HULL_HEX;
   railColor = cfg.railColor || DEFAULT_RAIL_HEX;
@@ -1220,16 +1100,6 @@ async function waitForOptionsReady(maxMs = 3000) {
 }
 
 document.getElementById('submitReviewBtn').addEventListener('click', async () => {
-  // Defense in depth: the button is greyed out while the configuration is
-  // unsafe, but re-check here too so it can never be submitted unsafe.
-  const gateLen = parseFloat(lengthRange.value);
-  const gateWid = parseFloat(widthRange.value);
-  const gate = getSafetyBlockInfo(gateLen, gateWid);
-  if (gate.blocked) {
-    await showSafetyBlockToasts(gate.reasons);
-    return;
-  }
-
   const draft = JSON.parse(localStorage.getItem('customBuildDraft'));
   const isRevision = !!revisionOrderId;
   if (!draft || !draft.boatData) {
@@ -1257,13 +1127,12 @@ document.getElementById('submitReviewBtn').addEventListener('click', async () =>
   const extraArea = Math.max(0, customArea - stdArea);
   const extensionCost = Math.round(pricing.rate * extraArea / 1000) * 1000;
   const basePrice = originalPrice + extensionCost;
-  const enginePrice = parseInt(engineHP.value);
-  const dp = getSectionColorPrice('floor', deckColor);
+  const enginePrice = parseInt(engineHP.value) || 0;
   const rfp = getSectionColorPrice('roof', roofColor);
   const rp = getSectionColorPrice('rail', railColor);
   const lhp = getSectionColorPrice('lower-hull', lowerHullColor);
   colorPrice = getSectionColorPrice('hull', hullColor);
-  const total = basePrice + enginePrice + colorPrice + dp + rfp + lhp + rp + nameFee + flagFee;
+  const total = basePrice + enginePrice + colorPrice + rfp + lhp + rp + nameFee + flagFee;
 
   const engineBrandName = engineBrand.value || '';
   const engineHPText = engineHP.selectedOptions[0]?.textContent || '';
@@ -1271,7 +1140,6 @@ document.getElementById('submitReviewBtn').addEventListener('click', async () =>
 
   const hullName = isDefaultBodyColor(hullColor) ? 'Default' : presetNameFor(hullColor);
   const lowerHullName = isDefaultLowerHullColor(lowerHullColor) ? 'Default' : presetNameFor(lowerHullColor);
-  const floorName = isFloorDefault(deckColor) ? 'Default Floor' : presetNameFor(deckColor);
   const roofName = isRoofDefault(roofColor) ? 'Default Roof' : presetNameFor(roofColor);
   const railName = isDefaultRailColor(railColor) ? 'Default Rail' : presetNameFor(railColor);
 
@@ -1282,7 +1150,7 @@ document.getElementById('submitReviewBtn').addEventListener('click', async () =>
     items.push({ name: 'Dimension Extension', amount: extensionCost });
   }
   items.push(
-    { name: 'Engine: ' + engineDisplayName, amount: enginePrice }
+    { name: 'Standard Engine: ' + engineDisplayName, amount: enginePrice }
   );
   if (nameFee > 0) {
     items.push({ name: 'Boat Name: ' + nameState.text + ' (' + nameState.placements.join(', ') + ')', amount: nameFee });
@@ -1292,9 +1160,6 @@ document.getElementById('submitReviewBtn').addEventListener('click', async () =>
   }
   if (colorPrice > 0) {
     items.push({ name: 'Hull Paint: ' + hullName, amount: colorPrice });
-  }
-  if (dp > 0) {
-    items.push({ name: 'Floor Color: ' + floorName, amount: dp });
   }
   if (rfp > 0) {
     items.push({ name: 'Roof Color: ' + roofName, amount: rfp });
@@ -1316,8 +1181,6 @@ document.getElementById('submitReviewBtn').addEventListener('click', async () =>
       body: hullColor,
       door: hullColor,
       roof: roofColor,
-      deck: deckColor,
-      floor: deckColor,
       lowerHull: lowerHullColor,
       rail: railColor,
     }, getDimensionFactors(), backgroundHex);
@@ -1346,11 +1209,6 @@ document.getElementById('submitReviewBtn').addEventListener('click', async () =>
     color: hullColor,
     colorPrice: String(colorPrice),
     hullColorName: hullName,
-    deckColor: deckColor,
-    deckColorPrice: String(dp),
-    deckColorName: isFloorDefault(deckColor) ? 'Default Deck' : presetNameFor(deckColor),
-    floorColor: deckColor,
-    floorColorName: floorName,
     roofColor: roofColor,
     roofColorPrice: String(rfp),
     roofColorName: roofName,
@@ -1449,15 +1307,14 @@ document.getElementById('submitReviewBtn').addEventListener('click', async () =>
   window.location.href = 'home.html';
 });
 
+// The model card is pinned to the fixed 3D preview model.
 function loadBoatModelInfo() {
-  const draft = JSON.parse(localStorage.getItem('customBuildDraft'));
-  if (draft?.boatData?.name) {
-    const nameEl = document.getElementById('boatModelName');
-    if (nameEl) nameEl.textContent = draft.boatData.name;
-    const imgEl = document.getElementById('boatModelImage');
-    if (imgEl && draft.boatData.image) {
-      imgEl.src = draft.boatData.image;
-    }
+  const nameEl = document.getElementById('boatModelName');
+  if (nameEl) nameEl.textContent = PREVIEW_MODEL_NAME;
+  const imgEl = document.getElementById('boatModelImage');
+  if (imgEl) {
+    imgEl.src = PREVIEW_MODEL_IMAGE;
+    imgEl.alt = PREVIEW_MODEL_NAME;
   }
 }
 
