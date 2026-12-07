@@ -82,20 +82,20 @@ async function loadSalesData() {
   if (profitEl) {
     const isProfitable = actualProfit >= 0;
     profitEl.textContent = (isProfitable ? '' : '-') + '₱' + Math.abs(actualProfit).toLocaleString();
-    profitEl.style.color = isProfitable ? '#16a34a' : '#dc2626';
+    profitEl.style.color = isProfitable ? '#20A486' : '#b91c1c';
   }
   if (profitGrowth) {
     profitGrowth.textContent = totalExpenses > 0
       ? profitMargin.toFixed(1) + '% margin  •  ₱' + totalExpenses.toLocaleString() + ' expenses'
       : 'No expense data recorded yet';
-    profitGrowth.style.color = profitMargin >= 20 ? '#16a34a' : profitMargin > 0 ? '#f59e0b' : '#dc2626';
+    profitGrowth.style.color = profitMargin >= 20 ? '#20A486' : profitMargin > 0 ? '#E49A32' : '#b91c1c';
   }
 
   const profitIcon = document.getElementById('profitIcon');
   if (profitIcon) {
     profitIcon.style.background = actualProfit >= 0
-      ? 'linear-gradient(135deg,#22c55e,#16a34a)'
-      : 'linear-gradient(135deg,#ef4444,#dc2626)';
+      ? 'linear-gradient(135deg,#20A486,#20A486)'
+      : 'linear-gradient(135deg,#b91c1c,#b91c1c)';
   }
 
   const expensesEl = document.getElementById('totalExpenses');
@@ -125,7 +125,7 @@ async function loadSalesData() {
   if (goalPercentEl) goalPercentEl.textContent = pct + '%';
   const circleChart = document.getElementById('circleChart');
   if (circleChart) {
-    circleChart.style.background = 'conic-gradient(#2563eb 0% ' + pct + '%, #e5e7eb ' + pct + '% 100%)';
+    circleChart.style.background = 'conic-gradient(#102A56 0% ' + pct + '%, #e5e7eb ' + pct + '% 100%)';
   }
 
   renderTransactions(orders, payments);

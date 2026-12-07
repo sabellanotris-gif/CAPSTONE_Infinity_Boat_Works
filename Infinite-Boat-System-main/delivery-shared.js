@@ -36,9 +36,9 @@ function renderSnagListRows() {
   }
   container.innerHTML = list.map(s => {
     const statusMeta = s.status === 'closed'
-      ? { label: 'CLOSED', cls: 'background:#dcfce7;color:#15803d;' }
+      ? { label: 'CLOSED', cls: 'background:#D9F2EC;color:#117061;' }
       : s.status === 'progress'
-        ? { label: 'IN PROGRESS', cls: 'background:#fef9c3;color:#a16207;' }
+        ? { label: 'IN PROGRESS', cls: 'background:#FBEBCF;color:#8A5A12;' }
         : { label: 'OPEN', cls: 'background:#fee2e2;color:#b91c1c;' };
     const nextStatus = s.status === 'open' ? 'progress' : s.status === 'progress' ? 'closed' : 'open';
     const nextLabel = s.status === 'open' ? 'Start' : s.status === 'progress' ? 'Close' : 'Reopen';
@@ -46,10 +46,10 @@ function renderSnagListRows() {
     <div style="display:flex;align-items:center;gap:8px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;">
         <button onclick="staffCycleSnag('${s.id}', '${nextStatus}')" style="border:none;border-radius:8px;padding:5px 8px;font-size:10px;font-weight:800;letter-spacing:.4px;cursor:pointer;white-space:nowrap;${statusMeta.cls}">${statusMeta.label} ▸ ${nextLabel}</button>
         <div style="flex:1;min-width:0;">
-            <div style="font-size:13px;color:#0f172a;">${escapeHtml(s.title)}</div>
+            <div style="font-size:13px;color:#102A56;">${escapeHtml(s.title)}</div>
             <div style="font-size:10px;color:#94a3b8;margin-top:2px;">${escapeHtml(s.addedName || '—')} · ${new Date(s.addedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</div>
         </div>
-        <i class="fas fa-trash-can" onclick="staffDeleteSnag('${s.id}')" style="color:#ef4444;font-size:12px;cursor:pointer;padding:4px;" title="Remove snag"></i>
+        <i class="fas fa-trash-can" onclick="staffDeleteSnag('${s.id}')" style="color:#b91c1c;font-size:12px;cursor:pointer;padding:4px;" title="Remove snag"></i>
     </div>`;
   }).join("");
 }
@@ -138,7 +138,7 @@ function renderChecklistInto(di) {
   if (!container) return;
   const cl = di && typeof di.checklist === 'object' && !Array.isArray(di.checklist) ? di.checklist : {};
   container.innerHTML = PDI_ITEMS.map(item => `
-    <label style="display:flex;align-items:flex-start;gap:8px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:9px 10px;font-size:12px;color:#0f172a;cursor:pointer;line-height:1.45;">
+    <label style="display:flex;align-items:flex-start;gap:8px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:9px 10px;font-size:12px;color:#102A56;cursor:pointer;line-height:1.45;">
         <input type="checkbox" data-pdi="${item.key}" ${cl[item.key] ? 'checked' : ''} style="margin-top:2px;">
         <span>${escapeHtml(item.label)}</span>
     </label>`).join("");
@@ -153,7 +153,7 @@ function updatePdiCounter() {
   const el = document.getElementById('pdiCounter');
   if (el) {
     el.textContent = '· ' + done + '/' + total + ' done';
-    el.style.color = done === total ? '#15803d' : '#b45309';
+    el.style.color = done === total ? '#20A486' : '#E49A32';
   }
   const toggleBtn = document.getElementById('pdiCheckAllBtn');
   if (toggleBtn) {
@@ -267,7 +267,7 @@ export function renderDeliveryCard(order) {
                 <div class="dd-item"><strong>Rate:</strong> ${delayInfo.percent}%</div>
                 <div class="dd-item"><strong>Discount:</strong> ${fmtCurrency(delayInfo.penalty)}</div>
             </div>
-            ${di.delayReason ? `<div style="margin-top:8px;font-size:12px;color:#991b1b;"><strong>Reason:</strong> ${di.delayReason}</div>` : ''}
+            ${di.delayReason ? `<div style="margin-top:8px;font-size:12px;color:#b91c1c;"><strong>Reason:</strong> ${di.delayReason}</div>` : ''}
         </div>` : `
         <div class="delivery-state-box is-neutral">
             <h4><i class="fas fa-circle-check"></i> Delivery Delay</h4>
@@ -275,13 +275,13 @@ export function renderDeliveryCard(order) {
         </div>`;
 
     const ratingPanel = status === 'Delivered' && order.ratingInfo && order.ratingInfo.rating ? `
-        <div class="delay-info-box rating-box" style="background:#fffbeb;border-color:#fde68a;">
-            <h4 style="color:#92400e;"><i class="fas fa-star"></i> Customer Rating</h4>
+        <div class="delay-info-box rating-box" style="background:#FEF8EE;border-color:#F5D49B;">
+            <h4 style="color:#8A5A12;"><i class="fas fa-star"></i> Customer Rating</h4>
             <div style="display:flex;gap:4px;margin-bottom:6px;">
-                ${[1,2,3,4,5].map(i => '<i class="fas fa-star" style="color:' + (i <= order.ratingInfo.rating ? '#f59e0b' : '#d1d5db') + ';font-size:18px;"></i>').join('')}
+                ${[1,2,3,4,5].map(i => '<i class="fas fa-star" style="color:' + (i <= order.ratingInfo.rating ? '#E49A32' : '#d1d5db') + ';font-size:18px;"></i>').join('')}
             </div>
-            ${order.ratingInfo.review ? `<p style="font-size:13px;color:#78350f;font-style:italic;">"${order.ratingInfo.review}"</p>` : ''}
-            <p style="font-size:11px;color:#a16207;margin-top:4px;">${order.ratingInfo.customerName || 'Customer'} • ${new Date(order.ratingInfo.createdAt).toLocaleDateString()}</p>
+            ${order.ratingInfo.review ? `<p style="font-size:13px;color:#8A5A12;font-style:italic;">"${order.ratingInfo.review}"</p>` : ''}
+            <p style="font-size:11px;color:#8A5A12;margin-top:4px;">${order.ratingInfo.customerName || 'Customer'} • ${new Date(order.ratingInfo.createdAt).toLocaleDateString()}</p>
         </div>` : `
         <div class="delivery-state-box is-neutral">
             <h4><i class="fas fa-star"></i> Customer Rating</h4>
@@ -289,7 +289,7 @@ export function renderDeliveryCard(order) {
         </div>`;
 
     const actionPanel = canViewDelivery() ? `
-        <button class="manage-btn" onclick="openDeliveryModal('${order.orderId}')" style="padding:8px 16px;font-size:12px;border:none;border-radius:12px;background:${window.currentRole === 'admin' ? '#475569' : '#356cff'};color:#fff;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:6px;"><i class="fas fa-${window.currentRole === 'admin' ? 'eye' : 'edit'}"></i> ${window.currentRole === 'admin' ? 'View' : 'Manage'}</button>` : `
+        <button class="manage-btn" onclick="openDeliveryModal('${order.orderId}')" style="padding:8px 16px;font-size:12px;border:none;border-radius:12px;background:${window.currentRole === 'admin' ? '#475569' : '#102A56'};color:#fff;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:6px;"><i class="fas fa-${window.currentRole === 'admin' ? 'eye' : 'edit'}"></i> ${window.currentRole === 'admin' ? 'View' : 'Manage'}</button>` : `
         <span class="delivery-action-empty">Delivery actions unavailable</span>`;
 
     return `
@@ -297,9 +297,9 @@ export function renderDeliveryCard(order) {
         <div class="card-header" data-delivery-slot="status">
             <div class="card-badges">
                 <span class="status-badge ${badgeClass}">${status}</span>
-                ${di.customerConfirmed ? `<span class="status-badge" style="background:#eff6ff;color:#1d4ed8;"><i class="fas fa-clipboard-check"></i> Customer confirmed</span>` : ''}
+                ${di.customerConfirmed ? `<span class="status-badge" style="background:#E3EDF9;color:#102A56;"><i class="fas fa-clipboard-check"></i> Customer confirmed</span>` : ''}
                 ${delayed ? `<span class="delay-badge"><i class="fas fa-exclamation-triangle"></i> ${delayInfo.days}d late</span>` : ''}
-                ${di.termsAcknowledgedAt ? `<span class="delay-badge" style="background:#f0fdf4;color:#15803d;"><i class="fas fa-file-signature"></i> Terms signed</span>` : ''}
+                ${di.termsAcknowledgedAt ? `<span class="delay-badge" style="background:#EFFBF8;color:#117061;"><i class="fas fa-file-signature"></i> Terms signed</span>` : ''}
             </div>
         </div>
         <div class="card-details delivery-info-grid" data-delivery-slot="info">
@@ -315,7 +315,7 @@ export function renderDeliveryCard(order) {
                 <span style="font-weight:700;">${progress}%</span>
             </div>
             <div style="height:6px;background:#e2e8f0;border-radius:3px;overflow:hidden;">
-                <div style="height:100%;width:${progress}%;background:${delayed ? 'linear-gradient(90deg,#ef4444,#dc2626)' : 'linear-gradient(90deg,#356cff,#295dff)'};border-radius:3px;transition:width .4s;"></div>
+                <div style="height:100%;width:${progress}%;background:${delayed ? 'linear-gradient(90deg,#b91c1c,#b91c1c)' : 'linear-gradient(90deg, #102A56, #1A3E70)'};border-radius:3px;transition:width .4s;"></div>
             </div>
         </div>
         <div class="delivery-slot--delay" data-delivery-slot="delay">${delayPanel}</div>
@@ -329,8 +329,8 @@ export function applyDeliveryReadOnly(body) {
   // banner
   var banner = document.createElement('div');
   banner.className = 'penalty-preview penalty-none';
-  banner.style.cssText = 'margin-bottom:16px;border-color:#bfdbfe;background:#eff6ff;color:#1e40af;';
-  banner.innerHTML = '<h5 style="color:#1d4ed8;"><i class="fas fa-eye"></i> Admin Monitoring View (Read-only)</h5><div style="font-size:13px;">You are monitoring this delivery. Only the Project Manager can change dates, status, sea trial, snags, and checklist. Admin may still waive a delay penalty.</div>';
+  banner.style.cssText = 'margin-bottom:16px;border-color:#C7D9EE;background:#E3EDF9;color:#102A56;';
+  banner.innerHTML = '<h5 style="color:#102A56;"><i class="fas fa-eye"></i> Admin Monitoring View (Read-only)</h5><div style="font-size:13px;">You are monitoring this delivery. Only the Project Manager can change dates, status, sea trial, snags, and checklist. Admin may still waive a delay penalty.</div>';
   body.insertBefore(banner, body.firstChild);
   // disable every form control except the waive button and close button
   body.querySelectorAll('input, select, textarea').forEach(function(el) {
@@ -380,10 +380,10 @@ export function openDeliveryModal(orderOrId) {
     </div>
     <div class="delivery-modal-slot" data-modal-slot="confirmation">
     ${di.customerConfirmed ? `
-    <div class="penalty-preview" style="background:#eff6ff;border-color:#bfdbfe;margin-bottom:16px;">
-        <h5 style="color:#1d4ed8;"><i class="fas fa-clipboard-check"></i> Customer Delivery Confirmation</h5>
-        <div class="resp-grid resp-grid--2" style="font-size:12px;color:#1e3a8a;gap:8px;">
-            <div><strong>Requested by:</strong><br>${escapeHtml(di.confirmName || 'Customer')}${di.customerConfirmedAt ? `<br><span style="font-size:10px;color:#3b82f6;">${new Date(di.customerConfirmedAt).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</span>` : ''}</div>
+    <div class="penalty-preview" style="background:#E3EDF9;border-color:#C7D9EE;margin-bottom:16px;">
+        <h5 style="color:#102A56;"><i class="fas fa-clipboard-check"></i> Customer Delivery Confirmation</h5>
+        <div class="resp-grid resp-grid--2" style="font-size:12px;color:#102A56;gap:8px;">
+            <div><strong>Requested by:</strong><br>${escapeHtml(di.confirmName || 'Customer')}${di.customerConfirmedAt ? `<br><span style="font-size:10px;color:#102A56;">${new Date(di.customerConfirmedAt).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</span>` : ''}</div>
             <div><strong>Preferred:</strong><br>${escapeHtml(di.confirmDate || 'Anytime')}${di.confirmTime ? ' · ' + escapeHtml(fmtTime(di.confirmTime)) : ''}</div>
             <div><strong>Location:</strong><br>${escapeHtml(di.confirmLocation || '—')}</div>
             <div><strong>Contact:</strong><br>${escapeHtml(di.confirmContact || '—')}</div>
@@ -395,17 +395,17 @@ export function openDeliveryModal(orderOrId) {
     </div>`}
     </div>
     <div class="modal-section">
-        <h4><i class="fas fa-flag"></i> Snag List <span id="snagCountBadge" style="font-size:11px;color:#dc2626;font-weight:800;margin-left:6px;"></span></h4>
+        <h4><i class="fas fa-flag"></i> Snag List <span id="snagCountBadge" style="font-size:11px;color:#b91c1c;font-weight:800;margin-left:6px;"></span></h4>
         <div style="display:flex;gap:8px;margin-bottom:8px;">
             <input type="text" id="snagInput" placeholder="Describe a defect found at sea trial..." maxlength="200" style="flex:1;padding:9px 12px;border:2px solid #e2e8f0;border-radius:10px;font-family:'Poppins',sans-serif;font-size:13px;outline:none;">
-            <button onclick="staffAddSnag()" style="padding:9px 14px;border:none;border-radius:10px;background:#dc2626;color:#fff;font-weight:700;font-size:12px;cursor:pointer;white-space:nowrap;"><i class="fas fa-plus"></i> Add</button>
+            <button onclick="staffAddSnag()" style="padding:9px 14px;border:none;border-radius:10px;background:#b91c1c;color:#fff;font-weight:700;font-size:12px;cursor:pointer;white-space:nowrap;"><i class="fas fa-plus"></i> Add</button>
         </div>
         <div id="snagListRows" style="display:flex;flex-direction:column;gap:6px;"></div>
     </div>
     <div class="modal-section">
-        <h4><i class="fas fa-clipboard-check"></i> Pre-delivery Checklist <span id="pdiCounter" style="font-size:11px;color:#15803d;font-weight:800;margin-left:6px;"></span></h4>
+        <h4><i class="fas fa-clipboard-check"></i> Pre-delivery Checklist <span id="pdiCounter" style="font-size:11px;color:#117061;font-weight:800;margin-left:6px;"></span></h4>
         <div style="display:flex;justify-content:flex-end;margin-bottom:8px;">
-            <button type="button" id="pdiCheckAllBtn" onclick="toggleAllPdi()" style="padding:5px 10px;border:1px solid #cbd5e1;border-radius:8px;background:#f1f5f9;color:#0f172a;font-weight:700;font-size:11px;cursor:pointer;"><i class="fas fa-check-double"></i> Check All</button>
+            <button type="button" id="pdiCheckAllBtn" onclick="toggleAllPdi()" style="padding:5px 10px;border:1px solid #cbd5e1;border-radius:8px;background:#f1f5f9;color:#102A56;font-weight:700;font-size:11px;cursor:pointer;"><i class="fas fa-check-double"></i> Check All</button>
         </div>
         <div id="pdiList" class="resp-grid resp-grid--2" style="gap:8px;"></div>
     </div>
@@ -452,21 +452,21 @@ export function openDeliveryModal(orderOrId) {
         <div class="delivery-modal-slot delivery-modal-slot--penalty" data-modal-slot="penalty" style="height:${window.currentRole === "admin" ? "296px" : "128px"};overflow:auto;margin-bottom:0;">
         <div id="penaltyPreview"></div>
         ${di.delayPenaltyWaived ? `
-        <div class="penalty-preview penalty-none" style="margin-bottom:0;background:#f0fdf4;border-color:#bbf7d0;">
-            <h5 style="color:#15803d;"><i class="fas fa-stamp"></i> Delay Penalty Waived by Admin</h5>
-            <div style="font-size:13px;color:#166534;">This delay penalty was waived by an admin. It will not be reapplied automatically.</div>
+        <div class="penalty-preview penalty-none" style="margin-bottom:0;background:#EFFBF8;border-color:#A5E0D5;">
+            <h5 style="color:#117061;"><i class="fas fa-stamp"></i> Delay Penalty Waived by Admin</h5>
+            <div style="font-size:13px;color:#117061;">This delay penalty was waived by an admin. It will not be reapplied automatically.</div>
         </div>` : (window.currentRole === "admin" && (Number(di.delayPenalty) || 0) > 0 ? `
-        <div class="penalty-preview" style="margin-bottom:0;background:#ecfeff;border-color:#a5f3fc;">
-            <h5 style="color:#155e75;"><i class="fas fa-stamp"></i> Delay Penalty Waiver (Admin Only)</h5>
-            <div style="font-size:13px;color:#164e63;margin-bottom:10px;">The delay penalty of ${fmtCurrency(di.delayPenalty)} (${di.delayPenaltyPercent || 0}% of the boat price) is normally deducted from the remaining balance. As admin you can waive it if the customer should not be billed.</div>
-            <button class="save-btn" id="waiverBtn" onclick="waiveDelayPenalty()" style="background:linear-gradient(135deg,#0f766e,#115e59);margin:0;"><i class="fas fa-stamp"></i> Waive Delay Penalty</button>
+        <div class="penalty-preview" style="margin-bottom:0;background:#E3EDF9;border-color:#C7D9EE;">
+            <h5 style="color:#102A56;"><i class="fas fa-stamp"></i> Delay Penalty Waiver (Admin Only)</h5>
+            <div style="font-size:13px;color:#102A56;margin-bottom:10px;">The delay penalty of ${fmtCurrency(di.delayPenalty)} (${di.delayPenaltyPercent || 0}% of the boat price) is normally deducted from the remaining balance. As admin you can waive it if the customer should not be billed.</div>
+            <button class="save-btn" id="waiverBtn" onclick="waiveDelayPenalty()" style="background:linear-gradient(135deg, #102A56, #1A3E70);margin:0;"><i class="fas fa-stamp"></i> Waive Delay Penalty</button>
         </div>` : '')}
         </div>
     </div>
     <div class="modal-section">
         <h4><i class="fas fa-location-dot"></i> Delivery Details</h4>
         ${di.customerConfirmed === true ? `
-        <p style="font-size:11px;color:#15803d;font-weight:700;margin-bottom:10px;"><i class="fas fa-lock"></i> Customer-confirmed — locked</p>
+        <p style="font-size:11px;color:#117061;font-weight:700;margin-bottom:10px;"><i class="fas fa-lock"></i> Customer-confirmed — locked</p>
         <div class="form-row">
             <div class="form-group">
                 <label>Delivery Location</label>
@@ -501,12 +501,12 @@ export function openDeliveryModal(orderOrId) {
     </div>
     <div class="delivery-modal-slot" data-modal-slot="terms">
     ${di.termsAcknowledgedAt ? `
-    <div class="penalty-preview" style="background:#f0fdf4;border-color:#bbf7d0;">
-        <h5 style="color:#15803d;"><i class="fas fa-file-signature"></i> Delivery Terms Accepted</h5>
-        <div style="font-size:13px;color:#166534;">Accepted by <strong>${escapeHtml(di.acknowledgmentName || 'Customer')}</strong> on ${new Date(di.termsAcknowledgedAt).toLocaleDateString('en-US', { year:'numeric', month:'long', day:'numeric' })}.</div>
+    <div class="penalty-preview" style="background:#EFFBF8;border-color:#A5E0D5;">
+        <h5 style="color:#117061;"><i class="fas fa-file-signature"></i> Delivery Terms Accepted</h5>
+        <div style="font-size:13px;color:#117061;">Accepted by <strong>${escapeHtml(di.acknowledgmentName || 'Customer')}</strong> on ${new Date(di.termsAcknowledgedAt).toLocaleDateString('en-US', { year:'numeric', month:'long', day:'numeric' })}.</div>
         ${di.acknowledgmentSignature ? (/^(data:|https?:)/.test(String(di.acknowledgmentSignature).trim())
-            ? `<img src="${escapeHtml(di.acknowledgmentSignature)}" alt="Customer signature" style="margin-top:10px;max-width:220px;border:1px solid #bbf7d0;border-radius:8px;background:#fff;">`
-            : `<p style="font-family:'Brush Script MT',cursive;font-size:20px;color:#0f172a;margin-top:10px;">${escapeHtml(di.acknowledgmentSignature)}</p>`) : ''}
+            ? `<img src="${escapeHtml(di.acknowledgmentSignature)}" alt="Customer signature" style="margin-top:10px;max-width:220px;border:1px solid #A5E0D5;border-radius:8px;background:#fff;">`
+            : `<p style="font-family:'Brush Script MT',cursive;font-size:20px;color:#102A56;margin-top:10px;">${escapeHtml(di.acknowledgmentSignature)}</p>`) : ''}
     </div>` : `
     <div class="penalty-preview penalty-none" style="margin-bottom:4px;">
         <h5><i class="fas fa-circle-info"></i> Customer Signature Pending</h5>

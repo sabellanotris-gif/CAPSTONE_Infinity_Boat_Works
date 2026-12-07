@@ -8,9 +8,9 @@
 
 body
 {
-    background:#eef3fb;
+    background:#EAF2FA;
     overflow-x:hidden;
-    color:#0f172a;
+    color:#102A56;
 }
 
 a
@@ -54,8 +54,8 @@ img
     background:
     linear-gradient(
     180deg,
-    #071b47,
-    #0c2b6d
+    #102A56,
+    #1A3E70
     );
 
     position:fixed;
@@ -83,7 +83,7 @@ img
 
 .logo span
 {
-    color:#4f7cff;
+    color:#cbd5e1;
 }
 
 .sidebar-menu
@@ -99,7 +99,7 @@ img
     align-items:center;
     gap:12px;
 
-    color:#dbe6ff;
+    color:#e2e8f0;
 
     padding:12px 16px;
 
@@ -120,51 +120,22 @@ img
 
 .sidebar-menu .active
 {
-    background:
-    linear-gradient(
-    135deg,
-    #4f7cff,
-    #295dff
-    );
+    background:#ffffff;
 
-    color:#fff;
+    color:#102A56;
 
     box-shadow:
-    0 10px 25px rgba(79,124,255,0.35);
+    0 10px 25px rgba(0,0,0,0.3);
 }
 
 .logout-btn
-{
-    width:100%;
-
-    background:
-    linear-gradient(
-    135deg,
-    #4f7cff,
-    #295dff
-    );
-
-    color:#fff;
-
-    padding:12px;
-
-    border-radius:12px;
-
-    font-size:14px;
-    font-weight:600;
-
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    gap:10px;
-
-    transition:0.3s;
-}
+{width:100%; background:transparent; color:#fff;
+    border:1.5px solid rgba(255,255,255,.55); padding:12px; border-radius:999px;
+    font-size:14px; font-weight:600; display:flex; align-items:center;
+    justify-content:center; gap:10px; transition:0.3s;}
 
 .logout-btn:hover
-{
-    transform:translateY(-4px);
-}
+{background:#fff; color:#102A56; border-color:#fff; transform:translateY(-4px);}
 
 /* =========================================================
    LOGO
@@ -198,7 +169,7 @@ img
 
     text-decoration:none;
 
-    color:#dbe4ff;
+    color:#e2e8f0;
 
     padding:12px 16px;
 
@@ -222,7 +193,7 @@ img
 
     background:white;
 
-    color:#1d4ed8;
+    color:#102A56;
 
     font-weight:700;
 
@@ -234,32 +205,11 @@ img
    LOGOUT BUTTON
 ========================================================= */
 
-.logout-btn{
+.logout-btn{border:1.5px solid rgba(255,255,255,.55); padding:12px;
+    border-radius:999px; background:transparent; color:#fff;
+    font-size:14px; font-weight:600; cursor:pointer; transition:0.3s;}
 
-    border:none;
-
-    padding:12px;
-
-    border-radius:12px;
-
-    background:#1d4ed8;
-    color:white;
-
-    font-size:14px;
-
-    font-weight:600;
-
-    cursor:pointer;
-
-    transition:0.3s;
-}
-
-.logout-btn:hover{
-
-    background:#1d4ed8;
-
-    transform:translateY(-2px);
-}
+.logout-btn:hover{background:#fff; color:#102A56; border-color:#fff; transform:translateY(-2px);}
 
 /* =========================================================
    MAIN CONTENT
@@ -296,7 +246,7 @@ img
     font-size:48px;
     font-weight:800;
 
-    color:#071b47;
+    color:#102A56;
 }
 
 .topbar p
@@ -311,39 +261,14 @@ img
 }
 
 .export-btn
-{
-    height:60px;
-
-    padding:0 28px;
-
-    border-radius:20px;
-
-    background:
-    linear-gradient(
-    135deg,
-    #4f7cff,
-    #295dff
-    );
-
-    color:#ffffff;
-
-    font-size:15px;
-    font-weight:700;
-
-    display:flex;
-    align-items:center;
-    gap:10px;
-
-    transition:0.3s;
-}
+{height:60px; padding:0 28px; border-radius:20px;
+    background:transparent; color:#102A56; border:1.5px solid #102A56;
+    font-size:15px; font-weight:700; display:flex; align-items:center;
+    gap:10px; transition:0.3s;}
 
 .export-btn:hover
-{
-    transform:translateY(-4px);
-
-    box-shadow:
-    0 10px 25px rgba(41,93,255,0.35);
-}
+{background:#102A56; color:#fff; transform:translateY(-4px);
+    box-shadow:0 10px 25px rgba(16,42,86,0.35);}
 
 
 
@@ -409,9 +334,7 @@ img
 
     background:
     linear-gradient(
-    135deg,
-    #4f7cff,
-    #295dff
+    135deg, #102A56, #1A3E70
     );
 }
 
@@ -430,7 +353,7 @@ img
     font-size:36px;
     font-weight:800;
 
-    color:#071b47;
+    color:#102A56;
 
     margin-bottom:8px;
 }
@@ -440,7 +363,7 @@ img
     font-size:14px;
     font-weight:600;
 
-    color:#22c55e;
+    color:#117061;
 }
 
 
@@ -488,7 +411,7 @@ img
     font-size:28px;
     font-weight:800;
 
-    color:#071b47;
+    color:#102A56;
 }
 
 .section-header p
@@ -530,8 +453,8 @@ img
 
     background:
     conic-gradient(
-    #295dff 0% 78%,
-    #dbeafe 78% 100%
+    #102A56 0% 78%,
+    #E3EDF9 78% 100%
     );
 
     display:flex;
@@ -541,7 +464,7 @@ img
     position:relative;
 
     box-shadow:
-    0 15px 40px rgba(41,93,255,0.18);
+    0 15px 40px rgba(7,27,71,0.18);
 }
 
 .circle-chart::before
@@ -571,7 +494,7 @@ img
     font-size:52px;
     font-weight:800;
 
-    color:#071b47;
+    color:#102A56;
 }
 
 .circle-inner span
@@ -595,7 +518,7 @@ img
     align-items:center;
     justify-content:space-between;
 
-    background:#f8fbff;
+    background:#EAF2FA;
 
     padding:18px 20px;
 
@@ -618,7 +541,7 @@ img
     font-size:20px;
     font-weight:800;
 
-    color:#071b47;
+    color:#102A56;
 }
 
 .dot
@@ -631,17 +554,17 @@ img
 
 .blue
 {
-    background:#295dff;
+    background:#102A56;
 }
 
 .green
 {
-    background:#22c55e;
+    background:#20A486;color:#102A56;
 }
 
 .orange
 {
-    background:#f59e0b;
+    background:#E49A32;color:#102A56;
 }
 
 
@@ -665,7 +588,7 @@ img
     padding:18px 0;
 
     border-bottom:
-    1px solid #edf2f7;
+    1px solid #EAF2FA;
 }
 
 .transaction-item:last-child
@@ -693,7 +616,7 @@ img
     font-size:18px;
     font-weight:700;
 
-    color:#071b47;
+    color:#102A56;
 }
 
 .transaction-info p
@@ -710,7 +633,7 @@ img
     font-size:18px;
     font-weight:800;
 
-    color:#071b47;
+    color:#102A56;
 }
 
 .paid-status,
@@ -729,17 +652,17 @@ img
 
 .paid-status
 {
-    background:#22c55e;
+    background:#20A486;color:#102A56;
 }
 
 .pending-status
 {
-    background:#f59e0b;
+    background:#E49A32;color:#102A56;
 }
 
 .construction-status
 {
-    background:#295dff;
+    background:#102A56;
 }
 
 
@@ -774,7 +697,7 @@ table
 
 thead
 {
-    background:#f8fbff;
+    background:#EAF2FA;
 }
 
 th
@@ -794,17 +717,17 @@ td
     padding:22px 18px;
 
     border-bottom:
-    1px solid #edf2f7;
+    1px solid #EAF2FA;
 
     font-size:15px;
     font-weight:500;
 
-    color:#071b47;
+    color:#102A56;
 }
 
 tbody tr:hover
 {
-    background:#f8fbff;
+    background:#EAF2FA;
 }
 
 

@@ -6,8 +6,8 @@
 }
 
 body {
-  background: #eef3fb;
-  color: #0f172a;
+  background: #EAF2FA;
+  color: #102A56;
   overflow-x: hidden;
 }
 
@@ -20,7 +20,7 @@ img { display: block; }
 ========================================================= */
 .sidebar {
   width: 260px;
-  background: linear-gradient(180deg, #071b47, #0b2d73);
+  background: linear-gradient(180deg, #102A56, #1A3E70);
   position: fixed;
   top: 0;
   left: 0;
@@ -49,7 +49,7 @@ img { display: block; }
   display: flex;
   align-items: center;
   gap: 12px;
-  color: #dbe6ff;
+  color: #e2e8f0;
   padding: 12px 16px;
   border-radius: 12px;
   font-size: 14px;
@@ -68,26 +68,16 @@ img { display: block; }
 }
 
 .sidebar-menu .active {
-  background: #356cff;
-  color: #fff;
+  background: #ffffff;
+  color: #102A56;
 }
 
-.logout-btn {
-  width: 100%;
-  padding: 12px;
-  border: none;
-  border-radius: 12px;
-  background: #356cff;
-  color: #fff;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: 0.25s;
-}
+.logout-btn {width: 100%; padding: 12px;
+    border: 1.5px solid rgba(255,255,255,.55); border-radius: 999px;
+    background: transparent; color: #fff; font-size: 14px; font-weight: 600;
+    cursor: pointer; transition: 0.25s;}
 
-.logout-btn:hover {
-  background: #1d4ed8;
-}
+.logout-btn:hover {background: #fff; color: #102A56; border-color: #fff;}
 
 /* =========================================================
    MAIN CONTENT
@@ -110,7 +100,7 @@ img { display: block; }
 .topbar h1 {
   font-size: 32px;
   font-weight: 700;
-  color: #071b47;
+  color: #102A56;
 }
 
 .topbar p {
@@ -119,23 +109,13 @@ img { display: block; }
   font-size: 14px;
 }
 
-.new-btn {
-  padding: 10px 20px;
-  border-radius: 12px;
-  background: #295dff;
-  color: #fff;
-  font-size: 14px;
-  font-weight: 600;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  transition: 0.25s;
-}
+.new-btn {padding: 10px 20px; border-radius: 12px;
+    background: transparent; color: #102A56; border: 1.5px solid #102A56;
+    font-size: 14px; font-weight: 600; display: flex; align-items: center;
+    gap: 8px; transition: 0.25s;}
 
-.new-btn:hover {
-  background: #1d4ed8;
-  transform: translateY(-2px);
-}
+.new-btn:hover {background: #102A56; color: #fff; border-color: #102A56;
+    transform: translateY(-2px);}
 
 /* =========================================================
    SUMMARY GRID
@@ -169,10 +149,10 @@ img { display: block; }
   flex-shrink: 0;
 }
 
-.blue { background: #356cff; }
-.green { background: #22c55e; }
-.orange { background: #f59e0b; }
-.red { background: #ef4444; }
+.blue { background: #102A56; }
+.green { background: #20A486;color:#102A56; }
+.orange { background: #E49A32;color:#102A56; }
+.red { background: #b91c1c; }
 
 .summary-card h4 {
   font-size: 12px;
@@ -183,7 +163,7 @@ img { display: block; }
 .summary-card h2 {
   font-size: 24px;
   font-weight: 800;
-  color: #071b47;
+  color: #102A56;
 }
 
 /* =========================================================
@@ -238,7 +218,7 @@ img { display: block; }
 .boat-info h2 {
   font-size: 22px;
   font-weight: 700;
-  color: #071b47;
+  color: #102A56;
   margin-bottom: 4px;
 }
 
@@ -259,9 +239,9 @@ img { display: block; }
   white-space: nowrap;
 }
 
-.pending  { background: #f59e0b; }
-.approved { background: #22c55e; }
-.rejected { background: #ef4444; }
+.pending  { background: #E49A32;color:#102A56; }
+.approved { background: #20A486;color:#102A56; }
+.rejected { background: #b91c1c; }
 
 /* =========================================================
    DETAILS GRID
@@ -273,8 +253,8 @@ img { display: block; }
 }
 
 .detail-box {
-  background: #f8fbff;
-  border: 1px solid #dbe7ff;
+  background: #EAF2FA;
+  border: 1px solid #e2e8f0;
   border-radius: 16px;
   padding: 18px;
 }
@@ -289,7 +269,7 @@ img { display: block; }
 .detail-box p {
   font-size: 18px;
   font-weight: 700;
-  color: #071b47;
+  color: #102A56;
   line-height: 1.3;
 }
 
@@ -297,8 +277,8 @@ img { display: block; }
    BANK SECTION
 ========================================================= */
 .bank-section {
-  background: #f8fbff;
-  border: 1px solid #dbe7ff;
+  background: #EAF2FA;
+  border: 1px solid #e2e8f0;
   border-radius: 20px;
   padding: 20px;
 }
@@ -306,7 +286,7 @@ img { display: block; }
 .bank-section h3 {
   font-size: 18px;
   font-weight: 700;
-  color: #071b47;
+  color: #102A56;
   margin-bottom: 16px;
 }
 
@@ -320,7 +300,7 @@ img { display: block; }
   background: #fff;
   border-radius: 14px;
   padding: 16px;
-  border: 1px solid #dbe7ff;
+  border: 1px solid #e2e8f0;
 }
 
 .bank-box span {
@@ -333,7 +313,7 @@ img { display: block; }
 .bank-box strong {
   font-size: 15px;
   font-weight: 700;
-  color: #071b47;
+  color: #102A56;
 }
 
 /* =========================================================
@@ -344,31 +324,23 @@ img { display: block; }
   gap: 12px;
 }
 
-.button-group button {
-  padding: 12px 20px;
-  border: none;
-  border-radius: 14px;
-  color: #fff;
-  font-size: 14px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: 0.2s;
-}
+.button-group button {padding: 12px 20px; border: 1.5px solid #64748b;
+    border-radius: 14px; background: transparent; color: #475569;
+    font-size: 14px; font-weight: 700; cursor: pointer; transition: 0.2s;}
 
-.button-group button:hover {
-  transform: translateY(-2px);
-}
+.button-group button:hover {background: #E3EDF9; border-color: #1E63A0; color: #1E63A0;
+    transform: translateY(-2px);}
 
-.approve-btn { background: #22c55e; }
-.reject-btn  { background: #ef4444; }
-.view-btn    { background: #356cff; }
+.approve-btn {background: transparent; border-color: #117061; color: #117061;}
+.reject-btn  {background: transparent; border-color: #b91c1c; color: #b91c1c;}
+.view-btn    {background: transparent; border-color: #102A56; color: #102A56;}
 
 /* =========================================================
    RIGHT SIDE
 ========================================================= */
 .payment-right {
-  background: #f8fbff;
-  border: 1px solid #dbe7ff;
+  background: #EAF2FA;
+  border: 1px solid #e2e8f0;
   border-radius: 20px;
   padding: 20px;
   display: flex;
@@ -379,7 +351,7 @@ img { display: block; }
 .payment-right h3 {
   font-size: 18px;
   font-weight: 700;
-  color: #071b47;
+  color: #102A56;
 }
 
 .proof-image {
@@ -387,14 +359,14 @@ img { display: block; }
   width: 100%;
   height: 420px;
   object-fit: contain;
-  border: 1px solid #dbe7ff;
+  border: 1px solid #e2e8f0;
   border-radius: 16px;
   background: #fff;
 }
 
 .proof-footer {
   background: #fff;
-  border: 1px solid #dbe7ff;
+  border: 1px solid #e2e8f0;
   border-radius: 14px;
   padding: 12px 16px;
   display: flex;
@@ -494,3 +466,10 @@ img { display: block; }
     height: 320px;
   }
 }
+
+.button-group .approve-btn { background: transparent; border-color: #117061; color: #117061; }
+.button-group .approve-btn:hover { background: #20A486; border-color: #20A486; color: #102A56; }
+.button-group .reject-btn { background: transparent; border-color: #b91c1c; color: #b91c1c; }
+.button-group .reject-btn:hover { background: #b91c1c; border-color: #b91c1c; color: #fff; }
+.button-group .view-btn { background: transparent; border-color: #102A56; color: #102A56; }
+.button-group .view-btn:hover { background: #102A56; border-color: #102A56; color: #fff; }

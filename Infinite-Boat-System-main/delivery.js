@@ -186,10 +186,10 @@ function cardHtml(order) {
     <div class="dd-card-top" data-delivery-slot="status">
       <span class="status-badge ${statusClass(status)}"><i class="fa-solid ${statusIcon}"></i> ${esc(status)}</span>
       ${overdue ? `<span class="status-badge overdue"><i class="fa-solid fa-triangle-exclamation"></i> Overdue</span>` : ""}
-      ${di.customerConfirmed ? `<span class="status-badge" style="background:#eff6ff;color:#1d4ed8;"><i class="fas fa-clipboard-check"></i> Customer confirmed</span>` : ""}
+      ${di.customerConfirmed ? `<span class="status-badge" style="background:#E3EDF9;color:#102A56;"><i class="fas fa-clipboard-check"></i> Customer confirmed</span>` : ""}
       ${delayed ? `<span class="delay-badge"><i class="fas fa-exclamation-triangle"></i> ${delayInfo.days}d late</span>` : ""}
       ${di.termsAcknowledgedAt ? `<span class="terms-signed-chip"><i class="fas fa-file-signature"></i> Signed</span>` : ""}
-      ${openSnags > 0 ? `<span class="delay-badge" style="background:#fff7ed;color:#c2410c;border:1px solid #fdba74;"><i class="fas fa-flag"></i> ${openSnags} snag${openSnags > 1 ? 's' : ''}</span>` : ""}
+      ${openSnags > 0 ? `<span class="delay-badge" style="background:#FBEBCF;color:#8A5A12;border:1px solid #F5D49B;"><i class="fas fa-flag"></i> ${openSnags} snag${openSnags > 1 ? 's' : ''}</span>` : ""}
     </div>
     <div class="dd-card-identity" data-delivery-slot="identity">
       <div class="dd-card-thumb">
@@ -213,7 +213,7 @@ function cardHtml(order) {
       <span style="font-size:11px;color:#94a3b8;">Sea Trial</span>
     </div>
     <div class="dd-slot dd-slot--progress" data-delivery-slot="progress">
-      <div class="progress-text"><span>Delivery Progress</span><span style="font-weight:700;color:#071b47;">${progress}%</span></div>
+      <div class="progress-text"><span>Delivery Progress</span><span style="font-weight:700;color:#102A56;">${progress}%</span></div>
       <div class="progress-track"><div class="progress-fill" style="width:${progress}%"></div></div>
     </div>
     <div class="dd-slot dd-slot--penalty" data-delivery-slot="penalty">${penaltyLine}</div>
@@ -275,7 +275,7 @@ function allRowHtml(order) {
       <span><i class="fa-solid fa-user-check"></i> ${esc(di.contactPerson || di.confirmContact || "TBA")}</span>
     </div>
     <div class="dd-all-progress">
-      <div class="progress-text"><span>Progress</span><span style="font-weight:700;color:#071b47;">${progress}%</span></div>
+      <div class="progress-text"><span>Progress</span><span style="font-weight:700;color:#102A56;">${progress}%</span></div>
       <div class="progress-track"><div class="progress-fill" style="width:${progress}%"></div></div>
     </div>
     <div class="dd-all-action">${action}</div>

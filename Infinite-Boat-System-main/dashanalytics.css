@@ -8,9 +8,9 @@
 
 body
 {
-    background:#eef3fb;
+    background:#EAF2FA;
     overflow-x:hidden;
-    color:#0f172a;
+    color:#102A56;
 }
 
 a
@@ -56,8 +56,8 @@ img
     background:
     linear-gradient(
     180deg,
-    #071b47,
-    #0c2b6d
+    #102A56,
+    #1A3E70
     );
 
     position:fixed;
@@ -85,7 +85,7 @@ img
 
 .logo span
 {
-    color:#4f7cff;
+    color:#cbd5e1;
 }
 
 .sidebar-menu
@@ -101,7 +101,7 @@ img
     align-items:center;
     gap:12px;
 
-    color:#dbe6ff;
+    color:#e2e8f0;
 
     padding:12px 16px;
 
@@ -122,51 +122,22 @@ img
 
 .sidebar-menu .active
 {
-    background:
-    linear-gradient(
-    135deg,
-    #4f7cff,
-    #295dff
-    );
+    background:#ffffff;
 
-    color:#fff;
+    color:#102A56;
 
     box-shadow:
-    0 10px 25px rgba(79,124,255,0.35);
+    0 10px 25px rgba(0,0,0,0.3);
 }
 
 .logout-btn
-{
-    width:100%;
-
-    background:
-    linear-gradient(
-    135deg,
-    #4f7cff,
-    #295dff
-    );
-
-    color:#fff;
-
-    padding:12px;
-
-    border-radius:12px;
-
-    font-size:14px;
-    font-weight:600;
-
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    gap:10px;
-
-    transition:0.3s;
-}
+{width:100%; background:transparent; color:#fff;
+    border:1.5px solid rgba(255,255,255,.55); padding:12px; border-radius:999px;
+    font-size:14px; font-weight:600; display:flex; align-items:center;
+    justify-content:center; gap:10px; transition:0.3s;}
 
 .logout-btn:hover
-{
-    transform:translateY(-4px);
-}
+{background:#fff; color:#102A56; border-color:#fff; transform:translateY(-4px);}
 
 /* =========================================================
    LOGO
@@ -200,7 +171,7 @@ img
 
     text-decoration:none;
 
-    color:#dbe4ff;
+    color:#e2e8f0;
 
     padding:12px 16px;
 
@@ -224,7 +195,7 @@ img
 
     background:white;
 
-    color:#1d4ed8;
+    color:#102A56;
 
     font-weight:700;
 
@@ -236,32 +207,11 @@ img
    LOGOUT BUTTON
 ========================================================= */
 
-.logout-btn{
+.logout-btn{border:1.5px solid rgba(255,255,255,.55); padding:12px;
+    border-radius:999px; background:transparent; color:#fff;
+    font-size:14px; font-weight:600; cursor:pointer; transition:0.3s;}
 
-    border:none;
-
-    padding:12px;
-
-    border-radius:12px;
-
-    background:#1d4ed8;
-    color:white;
-
-    font-size:14px;
-
-    font-weight:600;
-
-    cursor:pointer;
-
-    transition:0.3s;
-}
-
-.logout-btn:hover{
-
-    background:#1d4ed8;
-
-    transform:translateY(-2px);
-}
+.logout-btn:hover{background:#fff; color:#102A56; border-color:#fff; transform:translateY(-2px);}
 
 /* =========================================================
    MAIN CONTENT
@@ -293,7 +243,7 @@ img
 {
     font-size:32px;
 
-    color:#0f172a;
+    color:#102A56;
 
     margin-bottom:5px;
 }
@@ -304,21 +254,9 @@ img
 }
 
 .report-btn
-{
-    border:none;
-
-    padding:15px 22px;
-
-    border-radius:16px;
-
-    background:#356cff;
-
-    color:white;
-
-    font-weight:600;
-
-    cursor:pointer;
-}
+{border:1.5px solid #102A56; padding:15px 22px;
+    border-radius:16px; background:transparent; color:#102A56;
+    font-weight:600; cursor:pointer; transition:0.25s;}
 
 
 
@@ -366,14 +304,14 @@ img
 {
     font-size:38px;
 
-    color:#0f172a;
+    color:#102A56;
 
     margin-bottom:10px;
 }
 
 .stat-card span
 {
-    color:#356cff;
+    color:#102A56;
 
     font-size:14px;
 
@@ -432,7 +370,7 @@ img
 {
     font-size:26px;
 
-    color:#0f172a;
+    color:#102A56;
 }
 
 .card-header p
@@ -459,7 +397,7 @@ img
     height:320px;
     padding:20px 16px 0;
     border-radius:24px;
-    background:#eef2fb;
+    background:#EAF2FA;
     overflow:hidden;
 }
 
@@ -478,7 +416,7 @@ img
 {
     width:100%;
     border-radius:8px 8px 0 0;
-    background:linear-gradient(180deg,#356cff,#1d4ed8);
+    background:linear-gradient(180deg, #102A56, #1A3E70);
     transition:height 0.6s ease;
     min-height:4px;
 }
@@ -495,7 +433,7 @@ img
 .traffic-bar-value
 {
     font-size:11px;
-    color:#0f172a;
+    color:#102A56;
     font-weight:700;
 }
 
@@ -523,7 +461,7 @@ img
     padding:14px 0;
 
     border-bottom:
-    1px solid #eef2fb;
+    1px solid #EAF2FA;
 }
 
 .boat-item img
@@ -538,7 +476,7 @@ img
 
 .boat-item h4
 {
-    color:#0f172a;
+    color:#102A56;
 
     margin-bottom:5px;
 }
@@ -552,7 +490,7 @@ img
 
 .boat-item span
 {
-    color:#356cff;
+    color:#102A56;
 
     font-weight:700;
 }
@@ -579,7 +517,7 @@ img
 {
     margin-bottom:12px;
 
-    color:#0f172a;
+    color:#102A56;
 }
 
 .progress-bar
@@ -590,7 +528,7 @@ img
 
     border-radius:50px;
 
-    background:#dbe4ff;
+    background:#e2e8f0;
 
     overflow:hidden;
 
@@ -606,14 +544,14 @@ img
     background:
     linear-gradient(
     90deg,
-    #356cff,
-    #163b73
+    #102A56,
+    #1A3E70
     );
 }
 
 .performance-item span
 {
-    color:#356cff;
+    color:#102A56;
 
     font-weight:700;
 }
@@ -655,3 +593,5 @@ img
         font-size:32px;
     }
 }
+
+.report-btn:hover { background:#102A56; color:#fff; transform:translateY(-2px); }

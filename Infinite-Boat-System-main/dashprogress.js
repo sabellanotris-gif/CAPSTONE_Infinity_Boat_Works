@@ -431,7 +431,7 @@ async function renderMilestones(order, readonly = false) {
   const workers = await getDBWorkers(order.orderId);
   if (readonly || workers.length === 0) {
     container.innerHTML = `
-      <div style="padding:12px;background:#fef2f2;border:1px solid #fca5a5;border-radius:10px;font-size:13px;color:#991b1b;text-align:center;">
+      <div style="padding:12px;background:#fef2f2;border:1px solid #fecaca;border-radius:10px;font-size:13px;color:#b91c1c;text-align:center;">
         <i class="fa-solid fa-users-gear"></i> Create your build team first to unlock milestone tracking.
       </div>
     `;
@@ -479,16 +479,16 @@ async function renderMilestones(order, readonly = false) {
       workerLine = '<div style="font-size:11px;color:#94a3b8;margin-top:4px;">No workers assigned for this phase.</div>';
     }
     return `
-    <div style="padding:8px 12px;border-radius:10px;background:${completed ? '#f0fdf4' : '#f8fafc'};border:1px solid ${completed ? '#bbf7d0' : '#e2e8f0'};">
+    <div style="padding:8px 12px;border-radius:10px;background:${completed ? '#EFFBF8' : '#f8fafc'};border:1px solid ${completed ? '#A5E0D5' : '#e2e8f0'};">
       <div style="display:flex;align-items:center;gap:10px;${canEdit() ? 'cursor:pointer;' : ''}" ${canEdit() ? `onclick="toggleMilestone(${i})"` : ''}>
-      <div style="width:22px;height:22px;border-radius:50%;background:${completed ? '#22c55e' : '#e2e8f0'};display:flex;align-items:center;justify-content:center;color:white;font-size:12px;flex-shrink:0;">
+      <div style="width:22px;height:22px;border-radius:50%;background:${completed ? '#20A486' : '#e2e8f0'};display:flex;align-items:center;justify-content:center;color:white;font-size:12px;flex-shrink:0;">
         ${completed ? '<i class="fa-solid fa-check"></i>' : ''}
       </div>
       <div style="flex:1;">
-        <strong style="font-size:13px;color:${completed ? '#16a34a' : '#334155'};display:block;">${m.label}</strong>
+        <strong style="font-size:13px;color:${completed ? '#20A486' : '#334155'};display:block;">${m.label}</strong>
         <span style="font-size:11px;color:#64748b;">${m.percentage}% — ${completed ? (m.completedDate ? new Date(m.completedDate).toLocaleDateString() : 'Completed') : 'Pending'}</span>
       </div>
-      ${m.history && m.history.length > 0 ? `<span style="font-size:11px;color:#2563eb;"><i class="fa-solid fa-clock-rotate-left"></i> ${m.history.length}</span>` : ''}
+      ${m.history && m.history.length > 0 ? `<span style="font-size:11px;color:#102A56;"><i class="fa-solid fa-clock-rotate-left"></i> ${m.history.length}</span>` : ''}
       </div>
       ${needsHtml}
       ${workerLine}
@@ -567,10 +567,10 @@ function renderPaymentGateCard(order) {
     <div style="display:flex;justify-content:space-between;font-size:12px;color:#475569;">
       <span>Unlocked after payment</span><strong>up to ${nextGate}%</strong>
     </div>
-    <div style="margin-top:4px;padding:10px 12px;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;">
-      <span style="font-size:11px;color:#92400e;font-weight:600;"><i class="fa-solid fa-circle-exclamation"></i> Due now</span>
-      <strong style="display:block;font-size:13px;color:#0f172a;margin-top:2px;">${escapeAttr(info.due.label)}</strong>
-      <strong style="display:block;font-size:16px;color:#d97706;">₱${info.due.amount.toLocaleString()}</strong>
+    <div style="margin-top:4px;padding:10px 12px;background:#FEF8EE;border:1px solid #F5D49B;border-radius:10px;">
+      <span style="font-size:11px;color:#8A5A12;font-weight:600;"><i class="fa-solid fa-circle-exclamation"></i> Due now</span>
+      <strong style="display:block;font-size:13px;color:#102A56;margin-top:2px;">${escapeAttr(info.due.label)}</strong>
+      <strong style="display:block;font-size:16px;color:#8A5A12;">₱${info.due.amount.toLocaleString()}</strong>
     </div>
     ${reminderHtml}
   `;
@@ -596,19 +596,19 @@ function openPaymentReminderModal() {
       <div class="resp-grid resp-grid--2" style="gap:10px;">
         <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;">
           <span style="font-size:11px;color:#64748b;">Customer</span>
-          <strong style="display:block;font-size:13px;color:#0f172a;">${escapeAttr(order.customerName || "Unknown")}</strong>
+          <strong style="display:block;font-size:13px;color:#102A56;">${escapeAttr(order.customerName || "Unknown")}</strong>
         </div>
         <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;">
           <span style="font-size:11px;color:#64748b;">Boat</span>
-          <strong style="display:block;font-size:13px;color:#0f172a;">${escapeAttr(order.boatName || "—")}</strong>
+          <strong style="display:block;font-size:13px;color:#102A56;">${escapeAttr(order.boatName || "—")}</strong>
         </div>
-        <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:10px 12px;">
-          <span style="font-size:11px;color:#92400e;">Payment due</span>
-          <strong style="display:block;font-size:13px;color:#0f172a;">${escapeAttr(info.due.label)}</strong>
+        <div style="background:#FEF8EE;border:1px solid #F5D49B;border-radius:10px;padding:10px 12px;">
+          <span style="font-size:11px;color:#8A5A12;">Payment due</span>
+          <strong style="display:block;font-size:13px;color:#102A56;">${escapeAttr(info.due.label)}</strong>
         </div>
-        <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:10px 12px;">
-          <span style="font-size:11px;color:#92400e;">Amount due</span>
-          <strong style="display:block;font-size:13px;color:#b45309;">₱${info.due.amount.toLocaleString()}</strong>
+        <div style="background:#FEF8EE;border:1px solid #F5D49B;border-radius:10px;padding:10px 12px;">
+          <span style="font-size:11px;color:#8A5A12;">Amount due</span>
+          <strong style="display:block;font-size:13px;color:#8A5A12;">₱${info.due.amount.toLocaleString()}</strong>
         </div>
       </div>
     `;
@@ -713,11 +713,11 @@ function renderPendingApprovals(order, workers) {
   list.innerHTML = pending.map(p => {
     const dateText = p.completedAt ? new Date(p.completedAt).toLocaleDateString() : "";
     return `
-      <div style="padding:10px 12px;border:1px solid #fbcfe8;background:#fdf2f8;border-radius:10px;">
+      <div style="padding:10px 12px;border:1px solid #F5D49B;background:#FBEBCF;border-radius:10px;">
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
           <div>
-            <strong style="font-size:13px;color:#86198f;display:block;">${p.label}</strong>
-            <span style="font-size:11px;color:#a21caf;">${p.pct}% — ${p.workersDone}/${p.workersTotal} workers finished${dateText ? ' · ' + dateText : ''}</span>
+            <strong style="font-size:13px;color:#8A5A12;display:block;">${p.label}</strong>
+            <span style="font-size:11px;color:#8A5A12;">${p.pct}% — ${p.workersDone}/${p.workersTotal} workers finished${dateText ? ' · ' + dateText : ''}</span>
           </div>
           ${canEdit() ? `<button onclick="approvePhase('${p.phaseKey}')" class="approve-phase-btn">Approve</button>` : ''}
         </div>
@@ -1056,7 +1056,7 @@ function renderActivityLog(order) {
   container.innerHTML = log.slice().reverse().map(e =>
     `<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px;">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px;">
-        <strong style="font-size:13px;color:#0f172a;">${e.title}</strong>
+        <strong style="font-size:13px;color:#102A56;">${e.title}</strong>
         <span style="font-size:11px;color:#94a3b8;white-space:nowrap;">${new Date(e.date).toLocaleString()}</span>
       </div>
       <p style="font-size:12px;color:#475569;margin-bottom:4px;">${e.description || ''}</p>
@@ -1129,7 +1129,7 @@ function crewChipHTML(w, removable) {
         phaseTag = ' <span class="phase-count-tag" title="' + escapeAttr(w.phases.join(", ")) + '">' + w.phases.length + ' phases</span>';
     }
     const removeBtn = removable
-        ? ' <i class="fa-solid fa-xmark" style="cursor:pointer;color:#ef4444;margin-left:4px;" title="Remove from team" onclick="removeWorkerByName(\'' + escapeJs(w.name) + '\',\'' + escapeJs(w.specialty) + '\')"></i>'
+        ? ' <i class="fa-solid fa-xmark" style="cursor:pointer;color:#b91c1c;margin-left:4px;" title="Remove from team" onclick="removeWorkerByName(\'' + escapeJs(w.name) + '\',\'' + escapeJs(w.specialty) + '\')"></i>'
         : '';
     return '<span class="worker-chip role-' + roleClass + '">' +
         '<i class="fa-solid fa-user"></i>' + escapeAttr(w.name) +
@@ -1218,7 +1218,7 @@ async function renderMasterWorkers() {
                     ? '<span class="worker-status-badge active">Available</span>'
                     : '<span class="worker-status-badge busy">Busy</span>';
                 const assignHtml = (!available && ref)
-                    ? ' <span style="font-size:11px;color:#2563eb;">→ ' + escapeAttr(ref.boatName || 'Boat') + (ref.customerName ? ' (' + escapeAttr(ref.customerName) + ')' : '') + (phaseLabel ? ' · ' + escapeAttr(phaseLabel) : '') + '</span>'
+                    ? ' <span style="font-size:11px;color:#102A56;">→ ' + escapeAttr(ref.boatName || 'Boat') + (ref.customerName ? ' (' + escapeAttr(ref.customerName) + ')' : '') + (phaseLabel ? ' · ' + escapeAttr(phaseLabel) : '') + '</span>'
                     : '';
                 const accountBadge = w.userId ? '' : ' <span class="worker-status-badge done">No account</span>';
                 return '<span class="worker-chip" style="flex-wrap:wrap;width:100%;justify-content:space-between;">' +
@@ -1522,26 +1522,26 @@ function renderTasks() {
   }
 
   container.innerHTML = filtered.map(t => {
-    const priorityColors = { High: "#ef4444", Medium: "#f59e0b", Low: "#22c55e" };
+    const priorityColors = { High: "#b91c1c", Medium: "#E49A32", Low: "#20A486" };
     const pColor = priorityColors[t.priority] || "#94a3b8";
     const statusNext = t.status === "Not Started" ? "In Progress" : t.status === "In Progress" ? "Done" : "Not Started";
     const isOverdue = t.dueDate && new Date(t.dueDate) < new Date() && t.status !== "Done";
     return `
-      <div style="display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:10px;background:${t.status === 'Done' ? '#f0fdf4' : '#f8fafc'};border:1px solid ${t.status === 'Done' ? '#bbf7d0' : isOverdue ? '#fca5a5' : '#e2e8f0'};">
-        <div style="${canEdit() ? 'cursor:pointer;' : ''}width:20px;height:20px;border-radius:50%;background:${t.status === 'Done' ? '#22c55e' : '#e2e8f0'};display:flex;align-items:center;justify-content:center;color:white;font-size:10px;flex-shrink:0;" ${canEdit() ? `onclick="window.updateTaskStatus('${t.id}','${statusNext}')"` : ''}>
+      <div style="display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:10px;background:${t.status === 'Done' ? '#EFFBF8' : '#f8fafc'};border:1px solid ${t.status === 'Done' ? '#A5E0D5' : isOverdue ? '#fecaca' : '#e2e8f0'};">
+        <div style="${canEdit() ? 'cursor:pointer;' : ''}width:20px;height:20px;border-radius:50%;background:${t.status === 'Done' ? '#20A486' : '#e2e8f0'};display:flex;align-items:center;justify-content:center;color:white;font-size:10px;flex-shrink:0;" ${canEdit() ? `onclick="window.updateTaskStatus('${t.id}','${statusNext}')"` : ''}>
           ${t.status === 'Done' ? '<i class="fa-solid fa-check"></i>' : ''}
         </div>
         <div style="flex:1;min-width:0;">
-          <strong style="font-size:12px;color:${t.status === 'Done' ? '#16a34a' : '#0f172a'};display:block;text-decoration:${t.status === 'Done' ? 'line-through' : 'none'};">${t.title}</strong>
+          <strong style="font-size:12px;color:${t.status === 'Done' ? '#20A486' : '#102A56'};display:block;text-decoration:${t.status === 'Done' ? 'line-through' : 'none'};">${t.title}</strong>
           ${t.description ? `<span style="font-size:11px;color:#64748b;display:block;">${t.description}</span>` : ''}
           <div style="display:flex;gap:6px;margin-top:3px;flex-wrap:wrap;">
             ${t.assignedTo ? `<span style="font-size:10px;color:#64748b;"><i class="fa-solid fa-user"></i> ${t.assignedTo}</span>` : ''}
             <span style="font-size:10px;font-weight:600;color:${pColor};">${t.priority}</span>
-            ${t.dueDate ? `<span style="font-size:10px;color:${isOverdue ? '#dc2626' : '#64748b'};"><i class="fa-solid fa-calendar"></i> ${new Date(t.dueDate).toLocaleDateString()}${isOverdue ? ' (Overdue)' : ''}</span>` : ''}
-            <span style="font-size:10px;padding:1px 6px;border-radius:50px;background:${t.status === 'Done' ? '#dcfce7' : t.status === 'In Progress' ? '#dbeafe' : '#f1f5f9'};color:${t.status === 'Done' ? '#16a34a' : t.status === 'In Progress' ? '#2563eb' : '#64748b'};">${t.status}</span>
+            ${t.dueDate ? `<span style="font-size:10px;color:${isOverdue ? '#b91c1c' : '#64748b'};"><i class="fa-solid fa-calendar"></i> ${new Date(t.dueDate).toLocaleDateString()}${isOverdue ? ' (Overdue)' : ''}</span>` : ''}
+            <span style="font-size:10px;padding:1px 6px;border-radius:50px;background:${t.status === 'Done' ? '#D9F2EC' : t.status === 'In Progress' ? '#E3EDF9' : '#f1f5f9'};color:${t.status === 'Done' ? '#20A486' : t.status === 'In Progress' ? '#102A56' : '#64748b'};">${t.status}</span>
           </div>
         </div>
-        ${canEdit() ? `<i class="fa-solid fa-trash-can" style="color:#ef4444;font-size:11px;cursor:pointer;flex-shrink:0;" onclick="window.deleteTask('${t.id}')"></i>` : ''}
+        ${canEdit() ? `<i class="fa-solid fa-trash-can" style="color:#b91c1c;font-size:11px;cursor:pointer;flex-shrink:0;" onclick="window.deleteTask('${t.id}')"></i>` : ''}
       </div>
     `;
   }).join("");
@@ -1574,7 +1574,7 @@ async function renderDetail(order) {
     statusEl.className = "progress-status " + statusClass;
 
     const circle = document.getElementById("progressCircle");
-    circle.style.background = "conic-gradient(#295dff 0% " + progress + "%, #e2e8f0 " + progress + "% 100%)";
+    circle.style.background = "conic-gradient(#102A56 0% " + progress + "%, #e2e8f0 " + progress + "% 100%)";
     document.getElementById("progressPercent").textContent = progress + "%";
     document.getElementById("buildStage").textContent = stage;
 
@@ -1661,7 +1661,7 @@ async function renderDetail(order) {
     const cancelDiv = document.getElementById("cancelInfo");
     if (order.status === "Cancellation Requested") {
         cancelDiv.style.display = "block";
-        cancelDiv.innerHTML = '<div style="background:#fef2f2;border:1px solid #fca5a5;border-radius:14px;padding:14px;margin-top:12px;"><h4 style="font-size:13px;color:#dc2626;"><i class="fa-solid fa-clock"></i> Cancellation Requested</h4><p style="font-size:13px;color:#991b1b;margin-top:4px;">Reason: ' + (order.cancelReason || "N/A") + '</p><p style="font-size:13px;color:#991b1b;">Handle in Orders page.</p></div>';
+        cancelDiv.innerHTML = '<div style="background:#fef2f2;border:1px solid #fecaca;border-radius:14px;padding:14px;margin-top:12px;"><h4 style="font-size:13px;color:#b91c1c;"><i class="fa-solid fa-clock"></i> Cancellation Requested</h4><p style="font-size:13px;color:#b91c1c;margin-top:4px;">Reason: ' + (order.cancelReason || "N/A") + '</p><p style="font-size:13px;color:#b91c1c;">Handle in Orders page.</p></div>';
     } else if (order.status === "Cancelled") {
         cancelDiv.style.display = "block";
         cancelDiv.innerHTML = '<div style="background:#f1f5f9;border:1px solid #cbd5e1;border-radius:14px;padding:14px;margin-top:12px;"><h4 style="font-size:13px;color:#475569;"><i class="fa-solid fa-ban"></i> Order Cancelled</h4></div>';
@@ -1947,15 +1947,15 @@ function renderDocuments() {
     }
     container.innerHTML = currentDocuments.map(d => `
         <div style="display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:10px;background:#f8fafc;border:1px solid #e2e8f0;">
-            <i class="fa-solid fa-file" style="color:#295dff;font-size:16px;"></i>
+            <i class="fa-solid fa-file" style="color:#102A56;font-size:16px;"></i>
             <div style="flex:1;min-width:0;">
-                <strong style="font-size:13px;color:#0f172a;display:block;">${d.name}</strong>
+                <strong style="font-size:13px;color:#102A56;display:block;">${d.name}</strong>
                 <span style="font-size:11px;color:#64748b;">
                     ${d.category} ${d.fileSize ? '• ' + Math.round(d.fileSize / 1024) + ' KB' : ''} ${d.uploadedAt ? '• ' + new Date(d.uploadedAt).toLocaleDateString() : ''}
                 </span>
             </div>
-            <a href="${d.fileUrl}" target="_blank" style="color:#295dff;font-size:14px;padding:4px 8px;text-decoration:none;" title="View"><i class="fa-solid fa-eye"></i></a>
-            ${canEdit() ? `<i class="fa-solid fa-trash-can" style="color:#ef4444;font-size:12px;cursor:pointer;padding:4px;" onclick="deleteDocument('${d.id}')" title="Delete"></i>` : ''}
+            <a href="${d.fileUrl}" target="_blank" style="color:#2878B8;font-size:14px;padding:4px 8px;text-decoration:none;" title="View"><i class="fa-solid fa-eye"></i></a>
+            ${canEdit() ? `<i class="fa-solid fa-trash-can" style="color:#b91c1c;font-size:12px;cursor:pointer;padding:4px;" onclick="deleteDocument('${d.id}')" title="Delete"></i>` : ''}
         </div>
     `).join("");
 }
@@ -1975,7 +1975,7 @@ function renderDocumentsSide() {
     container.innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;">
             <span style="font-size:13px;color:#64748b;">Total Documents</span>
-            <strong style="font-size:16px;color:#0f172a;">${count}</strong>
+            <strong style="font-size:16px;color:#102A56;">${count}</strong>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:4px;padding-top:8px;border-top:1px solid #e2e8f0;">
             ${categorySummary || '<span style="font-size:12px;color:#94a3b8;">No documents</span>'}
@@ -2037,16 +2037,16 @@ function renderPhaseProgress(order) {
 
         return `
         <div style="display:flex;align-items:center;gap:10px;">
-            <div style="width:28px;height:28px;border-radius:50%;background:${isCompleted ? '#22c55e' : isCurrent ? '#295dff' : '#e2e8f0'};display:flex;align-items:center;justify-content:center;color:white;font-size:12px;flex-shrink:0;">
+            <div style="width:28px;height:28px;border-radius:50%;background:${isCompleted ? '#20A486' : isCurrent ? '#102A56' : '#e2e8f0'};display:flex;align-items:center;justify-content:center;color:white;font-size:12px;flex-shrink:0;">
                 ${isCompleted ? '<i class="fa-solid fa-check"></i>' : isCurrent ? String(i + 1) : String(i + 1)}
             </div>
             <div style="flex:1;">
                 <div style="display:flex;justify-content:space-between;margin-bottom:3px;">
-                    <strong style="font-size:12px;color:${isCompleted ? '#16a34a' : isCurrent ? '#1d4ed8' : '#64748b'};">${phase.name}</strong>
+                    <strong style="font-size:12px;color:${isCompleted ? '#20A486' : isCurrent ? '#102A56' : '#64748b'};">${phase.name}</strong>
                     <span style="font-size:11px;color:#64748b;">${isCompleted ? '100%' : isCurrent ? Math.round(phasePct) + '%' : '0%'}${phase.duration ? ' • ' + phase.duration : ''}</span>
                 </div>
                 <div style="height:6px;background:#e2e8f0;border-radius:3px;overflow:hidden;">
-                    <div style="height:100%;width:${Math.round(phasePct)}%;background:${isCompleted ? '#22c55e' : '#295dff'};border-radius:3px;transition:width 0.3s;"></div>
+                    <div style="height:100%;width:${Math.round(phasePct)}%;background:${isCompleted ? '#20A486' : '#102A56'};border-radius:3px;transition:width 0.3s;"></div>
                 </div>
             </div>
         </div>`;
@@ -2132,7 +2132,7 @@ function renderPhotos() {
         <div style="border-radius:10px;overflow:hidden;border:1px solid #e2e8f0;position:relative;">
             <img src="${p.fileUrl}" alt="${p.caption}" style="width:100%;height:100px;object-fit:cover;display:block;cursor:pointer;" onclick="window.open('${p.fileUrl}','_blank')">
             <div style="padding:4px 6px;font-size:10px;color:#64748b;background:white;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;">${p.caption} ${p.uploadedAt ? '• ' + new Date(p.uploadedAt).toLocaleDateString() : ''}</div>
-            ${canEdit() ? `<i class="fa-solid fa-trash-can" style="position:absolute;top:4px;right:4px;color:#ef4444;font-size:11px;cursor:pointer;background:rgba(255,255,255,0.9);padding:4px;border-radius:4px;" onclick="deleteProgressPhoto('${p.id}')" title="Delete"></i>` : ''}
+            ${canEdit() ? `<i class="fa-solid fa-trash-can" style="position:absolute;top:4px;right:4px;color:#b91c1c;font-size:11px;cursor:pointer;background:rgba(255,255,255,0.9);padding:4px;border-radius:4px;" onclick="deleteProgressPhoto('${p.id}')" title="Delete"></i>` : ''}
         </div>
     `).join("");
 }
@@ -2233,19 +2233,19 @@ function renderExpenseList(order) {
     }
 
     const categoryColors = {
-        Materials: "#dbeafe", Labor: "#fef3c7", Equipment: "#e0e7ff",
-        Transport: "#fce7f3", Permits: "#d1fae5", Other: "#f1f5f9"
+        Materials: "#E3EDF9", Labor: "#E3EDF9", Equipment: "#E3EDF9",
+        Transport: "#E3EDF9", Permits: "#E3EDF9", Other: "#f1f5f9"
     };
     const categoryTextColors = {
-        Materials: "#1e40af", Labor: "#92400e", Equipment: "#3730a3",
-        Transport: "#9d174d", Permits: "#065f46", Other: "#475569"
+        Materials: "#102A56", Labor: "#102A56", Equipment: "#102A56",
+        Transport: "#102A56", Permits: "#102A56", Other: "#475569"
     };
 
     const statusStyle = (s) => s === "approved"
-        ? "background:#dcfce7;color:#166534"
+        ? "background:#D9F2EC;color:#117061"
         : s === "rejected"
-            ? "background:#fee2e2;color:#991b1b"
-            : "background:#fef3c7;color:#92400e";
+            ? "background:#fee2e2;color:#b91c1c"
+            : "background:#FBEBCF;color:#8A5A12";
     const statusLabel = (s) => s === "approved" ? "Approved" : s === "rejected" ? "Rejected" : "Pending";
 
     container.innerHTML = expenses.map((e, i) => {
@@ -2253,15 +2253,15 @@ function renderExpenseList(order) {
         const isRejected = st === "rejected";
         const isPending = st === "pending";
         return `
-        <div style="display:flex;align-items:center;gap:8px;padding:8px 10px;background:${isPending ? '#fffbeb' : isRejected ? '#fef2f2' : '#f8fafc'};border:1px solid ${isPending ? '#fcd34d' : isRejected ? '#fecaca' : '#e2e8f0'};border-radius:10px;">
+        <div style="display:flex;align-items:center;gap:8px;padding:8px 10px;background:${isPending ? '#FEF8EE' : isRejected ? '#fef2f2' : '#f8fafc'};border:1px solid ${isPending ? '#F5D49B' : isRejected ? '#fecaca' : '#e2e8f0'};border-radius:10px;">
             <span style="font-size:10px;font-weight:600;padding:2px 8px;border-radius:50px;background:${categoryColors[e.category] || '#f1f5f9'};color:${categoryTextColors[e.category] || '#475569'};white-space:nowrap;">${e.category || 'Other'}</span>
             <div style="flex:1;min-width:0;">
-                <strong style="font-size:12px;color:#0f172a;display:block;text-decoration:${isRejected ? 'line-through' : 'none'};">${e.description || ''}</strong>
+                <strong style="font-size:12px;color:#102A56;display:block;text-decoration:${isRejected ? 'line-through' : 'none'};">${e.description || ''}</strong>
                 <span style="font-size:11px;color:#64748b;">${e.date ? new Date(e.date).toLocaleDateString() : ''}${e.submittedBy ? ' · by ' + e.submittedBy : ''}</span>
             </div>
             <span style="font-size:10px;font-weight:700;padding:2px 7px;border-radius:50px;white-space:nowrap;${statusStyle(st)};">${statusLabel(st)}</span>
-            <strong style="font-size:13px;color:${isPending ? '#b45309' : '#dc2626'};${isPending ? 'text-decoration:underline dashed;' : ''}">-₱${(parseFloat(e.amount) || 0).toLocaleString()}</strong>
-            ${isPending && canManageMoney() ? `<button onclick="reviewExpense(${i},'approved')" title="Approve" style="border:none;background:#22c55e;color:white;border-radius:6px;padding:4px 7px;cursor:pointer;font-size:11px;"><i class="fa-solid fa-check"></i></button><button onclick="reviewExpense(${i},'rejected')" title="Reject" style="border:none;background:#ef4444;color:white;border-radius:6px;padding:4px 7px;cursor:pointer;font-size:11px;"><i class="fa-solid fa-xmark"></i></button>` : ''}
+            <strong style="font-size:13px;color:${isPending ? '#E49A32' : '#b91c1c'};${isPending ? 'text-decoration:underline dashed;' : ''}">-₱${(parseFloat(e.amount) || 0).toLocaleString()}</strong>
+            ${isPending && canManageMoney() ? `<button onclick="reviewExpense(${i},'approved')" title="Approve" style="border:none;background:#20A486;color:#102A56;border-radius:6px;padding:4px 7px;cursor:pointer;font-size:11px;"><i class="fa-solid fa-check"></i></button><button onclick="reviewExpense(${i},'rejected')" title="Reject" style="border:none;background:#b91c1c;color:white;border-radius:6px;padding:4px 7px;cursor:pointer;font-size:11px;"><i class="fa-solid fa-xmark"></i></button>` : ''}
             ${canManageMoney() ? `<i class="fa-solid fa-trash-can" style="color:#94a3b8;font-size:12px;cursor:pointer;padding:4px;" onclick="deleteExpense(${i})" title="Delete"></i>` : ''}
         </div>
     `;
@@ -2284,16 +2284,16 @@ function renderBudgetSide(order) {
 
     const pct = Math.min(100, (spent / total) * 100);
     const remaining = Math.max(0, total - spent);
-    const statusColor = pct > 90 ? "#ef4444" : pct > 70 ? "#f59e0b" : "#22c55e";
+    const statusColor = pct > 90 ? "#b91c1c" : pct > 70 ? "#E49A32" : "#20A486";
 
     container.innerHTML = `
         <div style="display:flex;justify-content:space-between;font-size:12px;">
             <span style="color:#64748b;">Budget</span>
-            <strong style="color:#0f172a;">₱${total.toLocaleString()}</strong>
+            <strong style="color:#102A56;">₱${total.toLocaleString()}</strong>
         </div>
         <div style="display:flex;justify-content:space-between;font-size:12px;">
             <span style="color:#64748b;">Spent</span>
-            <strong style="color:#dc2626;">₱${spent.toLocaleString()}</strong>
+            <strong style="color:#b91c1c;">₱${spent.toLocaleString()}</strong>
         </div>
         <div style="display:flex;justify-content:space-between;font-size:12px;">
             <span style="color:#64748b;">Remaining</span>
@@ -2303,7 +2303,7 @@ function renderBudgetSide(order) {
             <div style="height:100%;width:${pct}%;background:${statusColor};border-radius:3px;transition:width 0.3s;"></div>
         </div>
         <span style="font-size:11px;color:#64748b;text-align:center;">${Math.round(pct)}% of budget utilized</span>
-        ${pending > 0 ? `<span style="font-size:11px;color:#b45309;text-align:center;display:block;">+ ₱${pending.toLocaleString()} pending approval</span>` : ''}
+        ${pending > 0 ? `<span style="font-size:11px;color:#8A5A12;text-align:center;display:block;">+ ₱${pending.toLocaleString()} pending approval</span>` : ''}
     `;
 }
 

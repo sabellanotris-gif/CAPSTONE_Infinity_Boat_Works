@@ -208,12 +208,12 @@ function openCustomerModal(c) {
         <div class="list-card-row">
           <strong>${esc(o.boatName || 'Boat')}</strong>
           <span class="list-pill">${esc(o.buildType || 'standard')}</span>
-          <span class="list-gap view-link" style="${o.status === 'Completed' || o.status === 'Delivered' ? 'color:#16a34a;' : ''}"><i class="fa-solid fa-peso-sign"></i> ${o.boatPrice || '—'}</span>
+          <span class="list-gap view-link" style="${o.status === 'Completed' || o.status === 'Delivered' ? 'color:#117061;' : ''}"><i class="fa-solid fa-peso-sign"></i> ${o.boatPrice || '—'}</span>
         </div>
         <div class="list-card-row" style="margin-top:6px;">
           <span class="order-id">${esc(o.orderId)}</span>
           <span class="list-status ${statusClass(s)}">${esc(s || '—')}</span>
-          ${o.progress != null ? `<span class="list-pill" style="background:#eff6ff;color:#2563eb;">${o.progress}%</span>` : ''}
+          ${o.progress != null ? `<span class="list-pill" style="background:#E3EDF9;color:#102A56;">${o.progress}%</span>` : ''}
           <span class="list-card-sub">${fmtDate(o.createdAt)}</span>
         </div>
       </div>`;
@@ -342,7 +342,7 @@ document.getElementById('filterChips').addEventListener('click', function(e) {
 function showToast(msg, type) {
   try { if (typeof window.showToast === 'function') return window.showToast(msg, type); } catch (_) {}
   const el = document.createElement('div');
-  el.style.cssText = 'position:fixed;bottom:24px;right:24px;background:#071b47;color:#fff;padding:12px 18px;border-radius:12px;font-size:13px;z-index:10000;box-shadow:0 10px 30px rgba(7,27,71,.35);';
+  el.style.cssText = 'position:fixed;bottom:24px;right:24px;background:#102A56;color:#fff;padding:12px 18px;border-radius:12px;font-size:13px;z-index:10000;box-shadow:0 10px 30px rgba(7,27,71,.35);';
   el.textContent = msg;
   document.body.appendChild(el);
   setTimeout(() => el.remove(), 4000);

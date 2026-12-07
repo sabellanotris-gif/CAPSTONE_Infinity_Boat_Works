@@ -211,10 +211,10 @@ function loadDashboardData() {
     const penPct = allPayments.length > 0 ? Math.min(100, Math.round((pendingPayments / allPayments.length) * 100)) : 0;
     const comPct = allOrders.length > 0 ? Math.min(100, Math.round((completedOrders / allOrders.length) * 100)) : 0;
 
-    if (revenueCircle) revenueCircle.style.background = 'conic-gradient(#295dff 0% ' + revPct + '%, #dbeafe ' + revPct + '% 100%)';
-    if (ordersCircle) ordersCircle.style.background = 'conic-gradient(#2563eb 0% ' + ordPct + '%, #dbeafe ' + ordPct + '% 100%)';
-    if (pendingCircle) pendingCircle.style.background = 'conic-gradient(#f59e0b 0% ' + penPct + '%, #fde68a ' + penPct + '% 100%)';
-    if (completedCircle) completedCircle.style.background = 'conic-gradient(#22c55e 0% ' + comPct + '%, #dcfce7 ' + comPct + '% 100%)';
+    if (revenueCircle) revenueCircle.style.background = 'conic-gradient(#102A56 0% ' + revPct + '%, #E3EDF9 ' + revPct + '% 100%)';
+    if (ordersCircle) ordersCircle.style.background = 'conic-gradient(#102A56 0% ' + ordPct + '%, #E3EDF9 ' + ordPct + '% 100%)';
+    if (pendingCircle) pendingCircle.style.background = 'conic-gradient(#E49A32 0% ' + penPct + '%, #F5D49B ' + penPct + '% 100%)';
+    if (completedCircle) completedCircle.style.background = 'conic-gradient(#20A486 0% ' + comPct + '%, #D9F2EC ' + comPct + '% 100%)';
 }
 
 /* =============================================
@@ -224,9 +224,9 @@ function loadDashboardData() {
 let activeProjectTab = 'Under Review';
 
 const PROJECT_TABS = [
-    { label: "Under Review", statuses: ["Under Review"], icon: "fa-wand-magic-sparkles", color: "#7c3aed" },
-    { label: "In Progress", statuses: ["Approved", "In Progress"], icon: "fa-hard-hat", color: "#16a34a" },
-    { label: "Completed", statuses: ["Completed"], icon: "fa-circle-check", color: "#22c55e" }
+    { label: "Under Review", statuses: ["Under Review"], icon: "fa-wand-magic-sparkles", color: "#5A7FB5" },
+    { label: "In Progress", statuses: ["Approved", "In Progress"], icon: "fa-hard-hat", color: "#102A56" },
+    { label: "Completed", statuses: ["Completed"], icon: "fa-circle-check", color: "#20A486" }
 ];
 
 function renderLiveProjects() {
@@ -382,7 +382,7 @@ window.showOrderInfo = function (orderId) {
             </div>
         </div>
         ${order.buildType === 'custom' && order.customConfig ? `
-        <div class="modal-section-title" style="color:#6b21a8;"><i class="fa-solid fa-wand-magic-sparkles"></i> Custom Boat Design</div>
+        <div class="modal-section-title" style="color:#102A56;"><i class="fa-solid fa-wand-magic-sparkles"></i> Custom Boat Design</div>
         <div style="margin-bottom:14px;">
             <div style="display:flex;justify-content:center;gap:8px;margin-bottom:8px;">
                 <button type="button" onclick="showCustomPhoto()"
@@ -390,16 +390,16 @@ window.showOrderInfo = function (orderId) {
                     <i class="fa-solid fa-image"></i> Photo
                 </button>
                 <button type="button" onclick="showCustomThree('${order.orderId}')"
-                    style="padding:7px 14px;border:1px solid #a855f7;border-radius:8px;background:#faf5ff;color:#6b21a8;font:600 12px Poppins,sans-serif;cursor:pointer;">
+                    style="padding:7px 14px;border:1px solid #C7D9EE;border-radius:8px;background:#E3EDF9;color:#102A56;font:600 12px Poppins,sans-serif;cursor:pointer;">
                     <i class="fa-solid fa-cube"></i> 3D View
                 </button>
                 <button type="button" onclick="openDashThreeFullscreen('${order.orderId}')"
-                    style="padding:7px 14px;border:1px solid #a855f7;border-radius:8px;background:#faf5ff;color:#6b21a8;font:600 12px Poppins,sans-serif;cursor:pointer;">
+                    style="padding:7px 14px;border:1px solid #C7D9EE;border-radius:8px;background:#E3EDF9;color:#102A56;font:600 12px Poppins,sans-serif;cursor:pointer;">
                     <i class="fa-solid fa-expand"></i> Fullscreen
                 </button>
             </div>
             <div id="customBoatStage"
-                style="position:relative;min-height:280px;border-radius:12px;border:2px solid #d8b4fe;overflow:hidden;background:#eef3f8;display:flex;align-items:center;justify-content:center;">
+                style="position:relative;min-height:280px;border-radius:12px;border:2px solid #C7D9EE;overflow:hidden;background:#EAF2FA;display:flex;align-items:center;justify-content:center;">
                 ${order.customConfig.boatPreviewImage ? `
                 <img id="customPreviewImg" src="${order.customConfig.boatPreviewImage}" alt="Custom Boat Preview"
                      onerror="boatImageOnError(this)"
@@ -430,10 +430,10 @@ window.showOrderInfo = function (orderId) {
             ${order.customConfig.railColor ? `<div style="display:flex;align-items:center;gap:8px;font-size:13px;"><span style="display:inline-block;width:18px;height:18px;border-radius:50%;background:${order.customConfig.railColor};border:2px solid #d1d5db;"></span><span><strong>Rail:</strong> ${order.customConfig.railColorName || 'N/A'}</span></div>` : ''}
         </div>
         ${order.customConfig.items && order.customConfig.items.length > 0 ? `
-        <div style="background:#faf5ff;border:1px solid #e9d5ff;border-radius:10px;padding:12px;margin-bottom:12px;">
-            <div style="font-size:11px;font-weight:700;color:#6b21a8;text-transform:uppercase;margin-bottom:6px;">Price Breakdown</div>
+        <div style="background:#E3EDF9;border:1px solid #C7D9EE;border-radius:10px;padding:12px;margin-bottom:12px;">
+            <div style="font-size:11px;font-weight:700;color:#102A56;text-transform:uppercase;margin-bottom:6px;">Price Breakdown</div>
             ${order.customConfig.items.map(i => `<div style="font-size:12px;color:#475569;display:flex;justify-content:space-between;padding:2px 0;"><span>${i.name}</span><span>₱${Number(i.amount || 0).toLocaleString()}</span></div>`).join('')}
-            ${order.customConfig.totalPrice ? `<div style="font-size:13px;font-weight:800;color:#6b21a8;display:flex;justify-content:space-between;margin-top:4px;padding-top:4px;border-top:1px solid #e9d5ff;"><span>Total</span><span>${order.customConfig.totalPrice}</span></div>` : ''}
+            ${order.customConfig.totalPrice ? `<div style="font-size:13px;font-weight:800;color:#102A56;display:flex;justify-content:space-between;margin-top:4px;padding-top:4px;border-top:1px solid #C7D9EE;"><span>Total</span><span>${order.customConfig.totalPrice}</span></div>` : ''}
         </div>` : ''}
         ` : ''}
         ${schedule.date || schedule.time || schedule.location ? `
@@ -615,7 +615,7 @@ function renderRecentPayments() {
         <div class="payment-item clickable-payment" onclick="showPaymentInfo('${p.id}')">
             <div>
                 <h4>${p.customerName || 'Unknown'}</h4>
-                <p>${boatName} ${buildType === 'custom' ? '<span class="custom-badge">Custom</span>' : '<span class="custom-badge" style="background:#e0f2fe;color:#0284c7;">Standard</span>'}</p>
+                <p>${boatName} ${buildType === 'custom' ? '<span class="custom-badge">Custom</span>' : '<span class="custom-badge" style="background:#E3EDF9;color:#102A56;">Standard</span>'}</p>
             </div>
             <div style="text-align:right;">
                 <span>₱${Number(p.amount || p.amountPaid || 0).toLocaleString()}</span>
@@ -712,11 +712,11 @@ function renderDonutCharts() {
     const revPct = totalRevenue > 0 ? Math.round((collected / totalRevenue) * 100) : 0;
 
     const statusGroups = [
-        { label: 'Completed', color: '#22c55e', count: allOrders.filter(o => o.status === 'Completed').length },
-        { label: 'In Progress', color: '#295dff', count: allOrders.filter(o => o.status === 'Approved').length },
-        { label: 'Pending Signing', color: '#f59e0b', count: allOrders.filter(o => o.status === 'Pending Signing').length },
-        { label: 'Under Review', color: '#7c3aed', count: allOrders.filter(o => o.status === 'Under Review').length },
-        { label: 'Cancelled', color: '#ef4444', count: allOrders.filter(o => o.status === 'Cancelled' || o.status === 'Rejected').length }
+        { label: 'Completed', color: '#20A486', count: allOrders.filter(o => o.status === 'Completed').length },
+        { label: 'In Progress', color: '#102A56', count: allOrders.filter(o => o.status === 'Approved').length },
+        { label: 'Pending Signing', color: '#E49A32', count: allOrders.filter(o => o.status === 'Pending Signing').length },
+        { label: 'Under Review', color: '#5A7FB5', count: allOrders.filter(o => o.status === 'Under Review').length },
+        { label: 'Cancelled', color: '#b91c1c', count: allOrders.filter(o => o.status === 'Cancelled' || o.status === 'Rejected').length }
     ];
     const totalOrders = allOrders.length;
     const statusSegments = [];
@@ -734,11 +734,11 @@ function renderDonutCharts() {
         <div class="donut-container">
             <div class="donut-card">
                 <h4>Revenue Progress</h4>
-                <div class="donut" style="background:conic-gradient(#22c55e 0% ${revPct}%, #e2e8f0 ${revPct}% 100%);">
+                <div class="donut" style="background:conic-gradient(#102A56 0% ${revPct}%, #e2e8f0 ${revPct}% 100%);">
                     <div class="donut-label">${revPct}%<small>collected</small></div>
                 </div>
                 <div class="donut-legend">
-                    <div class="legend-item"><span class="legend-dot" style="background:#22c55e;"></span> Collected <span>₱${(collected / 1000000).toFixed(1)}M</span></div>
+                    <div class="legend-item"><span class="legend-dot" style="background:#102A56;"></span> Collected <span>₱${(collected / 1000000).toFixed(1)}M</span></div>
                     <div class="legend-item"><span class="legend-dot" style="background:#e2e8f0;"></span> Remaining <span>₱${(remaining / 1000000).toFixed(1)}M</span></div>
                     <div class="legend-item" style="border-top:1px solid #e2e8f0;padding-top:4px;margin-top:4px;"><strong>Total Contract</strong> <span>₱${(totalRevenue / 1000000).toFixed(1)}M</span></div>
                 </div>
@@ -1030,7 +1030,7 @@ function renderUpcomingMilestones() {
 
     container.innerHTML = top3.map(m => `
         <div class="alert-item">
-            <i class="fa-solid fa-flag" style="color:#295dff;"></i>
+            <i class="fa-solid fa-flag" style="color:#102A56;"></i>
             <div>
                 <strong style="font-size:13px;">${m.milestone}</strong>
                 <p style="font-size:11px;color:#64748b;">${m.boatName} — ${m.customerName} (${m.progress}% → ${m.percentage}%)</p>
@@ -1056,7 +1056,7 @@ async function renderOverdueTasks() {
     const overdue = tasks.filter(t => t.dueDate && new Date(t.dueDate) < now && t.status !== "Done");
 
     if (overdue.length === 0) {
-        container.innerHTML = '<div style="padding:20px;text-align:center;color:#94a3b8;">No overdue tasks. <i class="fa-solid fa-check-circle" style="color:#22c55e;"></i></div>';
+        container.innerHTML = '<div style="padding:20px;text-align:center;color:#94a3b8;">No overdue tasks. <i class="fa-solid fa-check-circle" style="color:#117061;"></i></div>';
         return;
     }
 
@@ -1065,9 +1065,9 @@ async function renderOverdueTasks() {
         const boatName = order?.boatName || "Boat";
         return `
         <div class="alert-item">
-            <i class="fa-solid fa-triangle-exclamation" style="color:#ef4444;"></i>
+            <i class="fa-solid fa-triangle-exclamation" style="color:#b91c1c;"></i>
             <div>
-                <strong style="font-size:13px;color:#dc2626;">${t.title}</strong>
+                <strong style="font-size:13px;color:#b91c1c;">${t.title}</strong>
                 <p style="font-size:11px;color:#64748b;">${boatName} — Due: ${new Date(t.dueDate).toLocaleDateString()} ${t.assignedTo ? '— ' + t.assignedTo : ''}</p>
             </div>
         </div>`;
@@ -1103,11 +1103,11 @@ function renderProjectsByPhase() {
         return `
         <div style="margin-bottom:10px;">
             <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;">
-                <span style="font-weight:600;color:#0f172a;">${phase}</span>
+                <span style="font-weight:600;color:#102A56;">${phase}</span>
                 <span style="color:#64748b;">${count} (${pct}%)</span>
             </div>
             <div class="progress-bar" style="height:8px;">
-                <div class="progress-fill" style="width:${pct}%;background:linear-gradient(90deg,#4f7cff,#295dff);"></div>
+                <div class="progress-fill" style="width:${pct}%;background:linear-gradient(90deg, #102A56, #1A3E70);"></div>
             </div>
         </div>`;
     }).join('');

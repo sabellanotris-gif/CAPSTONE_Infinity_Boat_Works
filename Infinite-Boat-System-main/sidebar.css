@@ -11,7 +11,7 @@
 
 .sidebar {
   width: 260px;
-  background: linear-gradient(180deg, #071b47, #0c2b6d);
+  background: linear-gradient(180deg, #102A56, #1A3E70);
   position: fixed;
   top: 0;
   left: 0;
@@ -33,7 +33,7 @@
 }
 
 .logo span {
-  color: #4f7cff;
+  color: #cbd5e1;
 }
 
 .sidebar-menu {
@@ -46,7 +46,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  color: #dbe6ff;
+  color: #e2e8f0;
   padding: 12px 16px;
   border-radius: 12px;
   font-size: 16px;
@@ -61,9 +61,9 @@
 }
 
 .sidebar-menu .active {
-  background: linear-gradient(135deg, #4f7cff, #295dff);
-  color: #fff;
-  box-shadow: 0 6px 18px rgba(79, 124, 255, 0.3);
+  background: #ffffff;
+  color: #102A56;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
 }
 
 /* =========================================
@@ -88,7 +88,7 @@
   font: inherit;
   font-size: 16px;
   font-weight: 500;
-  color: #dbe6ff;
+  color: #e2e8f0;
   padding: 12px 16px;
   border-radius: 12px;
   text-align: left;
@@ -140,7 +140,7 @@
   padding: 10px 14px;
   font-size: 15px;
   border-radius: 10px;
-  color: #b9c9ee;
+  color: #cbd5e1;
 }
 
 .nav-sub a:hover {
@@ -152,47 +152,26 @@
 /* =========================================
    LOGOUT
    ========================================= */
-.logout-btn {
-  width: 100%;
-  padding: 12px;
-  border-radius: 12px;
-  background: linear-gradient(135deg, #4f7cff, #295dff);
-  color: #fff;
-  font-size: 15px;
-  font-weight: 600;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  transition: 0.25s;
-}
+.logout-btn {width: 100%; padding: 12px; border-radius: 999px;
+  background: transparent; color: #fff;
+  border: 1.5px solid rgba(255,255,255,.55);
+  font-size: 15px; font-weight: 600; display: flex; align-items: center;
+  justify-content: center; gap: 8px; transition: 0.25s;}
 
-.logout-btn:hover {
-  transform: translateY(-2px);
-}
+.logout-btn:hover {background: #fff; color: #102A56; border-color: #fff;
+  transform: translateY(-2px);}
 
 /* =========================================
    DRAWER TOGGLE + SCRIM
    Desktop-only no-ops: hidden until the mobile
    breakpoint flips them on.
    ========================================= */
-.nav-toggle {
-  display: none;
-  position: fixed;
-  top: 14px;
-  left: 14px;
-  width: 42px;
-  height: 42px;
-  padding: 0;
-  border: none;
-  border-radius: 10px;
-  background: #fff;
-  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.18);
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  z-index: 110;
-}
+.nav-toggle {display: none; position: fixed; top: 14px; left: 14px;
+  width: 42px; height: 42px; padding: 0;
+  border: 1.5px solid #102A56; border-radius: 999px;
+  background: #fff; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.18);
+  align-items: center; justify-content: center;
+  cursor: pointer; z-index: 110;}
 
 .nav-toggle span,
 .nav-toggle span::before,
@@ -202,7 +181,7 @@
   width: 18px;
   height: 2px;
   border-radius: 2px;
-  background: #0f172a;
+  background: #102A56;
   transition: transform 0.25s ease, opacity 0.2s ease, top 0.25s ease;
 }
 

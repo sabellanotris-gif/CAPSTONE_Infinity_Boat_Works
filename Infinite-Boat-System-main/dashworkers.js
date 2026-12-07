@@ -34,7 +34,7 @@ function isAdmin() { return currentRole === 'admin'; }
 
 function colorForName(name) {
   var h = 0; for (var i = 0; i < (name || '?').length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
-  var palette = ['#7c3aed','#2563eb','#0891b2','#059669','#d97706','#dc2626','#4f46e5','#0d9488'];
+  var palette = ['#102A56','#12295a','#1d3466','#284073','#334c80','#3e588d','#49649a','#546fa7'];
   return palette[h % palette.length];
 }
 function initials(name) {
@@ -378,7 +378,7 @@ async function loadWorkers() {
     renderStats();
     applyFilter();
   } catch (e) {
-    document.getElementById("workersTableBody").innerHTML = '<tr><td colspan="6" style="text-align:center;padding:40px;color:#dc2626;">Failed to load workers</td></tr>';
+    document.getElementById("workersTableBody").innerHTML = '<tr><td colspan="6" style="text-align:center;padding:40px;color:#b91c1c;">Failed to load workers</td></tr>';
   }
 }
 
@@ -419,7 +419,7 @@ function renderTable(workers) {
     return '<tr>'
       + '<td data-label="Worker">'
       +   '<div class="worker-cell">'
-      +     '<div class="worker-avatar" style="background:linear-gradient(135deg,' + colorForName(w.name) + ',#0c2b6d);">' + escHtml(initials(w.name)) + '</div>'
+      +     '<div class="worker-avatar" style="background:linear-gradient(135deg,' + colorForName(w.name) + ',#1A3E70);">' + escHtml(initials(w.name)) + '</div>'
       +     '<div class="worker-meta"><h4>' + escHtml(w.name) + '</h4><p>' + escHtml(w.email || (w.phone ? w.phone : 'No contact')) + '</p></div>'
       +   '</div>'
       + '</td>'
@@ -445,7 +445,7 @@ document.getElementById('statusFilter')?.addEventListener('change', applyFilter)
 function openWorkerProfile(w) {
   detailWorker = w;
   document.getElementById('profileAvatar').textContent = initials(w.name);
-  document.getElementById('profileAvatar').style.background = 'linear-gradient(135deg,' + colorForName(w.name) + ',#0c2b6d)';
+  document.getElementById('profileAvatar').style.background = 'linear-gradient(135deg,' + colorForName(w.name) + ',#1A3E70)';
   document.getElementById('profileName').textContent = w.name;
   document.getElementById('profileSpecialty').textContent = w.specialty;
   document.getElementById('profileSpecialty2').textContent = w.specialty;
@@ -515,8 +515,8 @@ function updateRegStats() {
 function renderRegistrations(regs) {
   var grid = document.getElementById('registrationsGrid');
   if (!regs.length) { grid.innerHTML = '<div class="empty-state"><i class="fa-solid fa-clipboard-list"></i><h3>No registrations yet</h3><p>Worker applications will appear here for your approval.</p></div>'; return; }
-  var statusColors = { pending: '#b45309', approved: '#15803d', rejected: '#b91c1c' };
-  var statusBg     = { pending: '#fef3c7', approved: '#dcfce7', rejected: '#fee2e2' };
+  var statusColors = { pending: '#E49A32', approved: '#20A486', rejected: '#b91c1c' };
+  var statusBg     = { pending: '#FBEBCF', approved: '#D9F2EC', rejected: '#fee2e2' };
   var statusLabel  = { pending: 'PENDING', approved: 'APPROVED', rejected: 'REJECTED' };
   grid.innerHTML = regs.map(function(r) {
     var actionsHtml = '';
@@ -530,7 +530,7 @@ function renderRegistrations(regs) {
     }
     return '<div class="reg-card">'
       +   '<div class="reg-card-header">'
-      +     '<div class="reg-avatar" style="background:linear-gradient(135deg,' + colorForName(r.name) + ',#0c2b6d);">' + escHtml(initials(r.name)) + '</div>'
+      +     '<div class="reg-avatar" style="background:linear-gradient(135deg,' + colorForName(r.name) + ',#1A3E70);">' + escHtml(initials(r.name)) + '</div>'
       +     '<div class="reg-meta"><h4>' + escHtml(r.name) + '</h4><p>' + escHtml(r.email || '—') + '</p></div>'
       +     '<span class="status-pill ' + (r.status === 'pending' ? 'active' : (r.status === 'approved' ? 'completed' : 'inactive')) + '">' + statusLabel[r.status] + '</span>'
       +   '</div>'

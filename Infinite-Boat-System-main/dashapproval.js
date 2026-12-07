@@ -257,8 +257,8 @@ function renderScheduleCard(a, idx) {
             <div class="detail-item"><h4>Build Type</h4><p>${isCustom ? 'Custom Build' : 'Standard Build'}</p></div>
         </div>
 
-        <div class="payment-info" style="background:#f0fdf4;border-color:#bbf7d0;">
-            <h4 style="color:#15803d;"><i class="fas fa-user"></i> Customer Information</h4>
+        <div class="payment-info" style="background:#EFFBF8;border-color:#A5E0D5;">
+            <h4 style="color:#117061;"><i class="fas fa-user"></i> Customer Information</h4>
             <div class="payment-amounts resp-grid resp-grid--4" style="gap:8px;">
                 <div class="pa-item">
                     <span class="label">Full Name</span>
@@ -291,18 +291,18 @@ function renderScheduleCard(a, idx) {
         </div>
 
         ${ackAll ? `
-        <div class="payment-info" style="background:#f0fdf4;border-color:#bbf7d0;">
-            <h4 style="color:#15803d;"><i class="fas fa-clipboard-check"></i> Acknowledgment</h4>
-            <p style="font-size:13px;color:#166534;margin-top:8px;"><i class="fas fa-check-circle"></i> Customer acknowledged all items${ackAll.date ? ' — ' + new Date(ackAll.date).toLocaleString() : ''}.</p>
+        <div class="payment-info" style="background:#EFFBF8;border-color:#A5E0D5;">
+            <h4 style="color:#117061;"><i class="fas fa-clipboard-check"></i> Acknowledgment</h4>
+            <p style="font-size:13px;color:#117061;margin-top:8px;"><i class="fas fa-check-circle"></i> Customer acknowledged all items${ackAll.date ? ' — ' + new Date(ackAll.date).toLocaleString() : ''}.</p>
             ${ackAllComment ? `<p style="font-size:12px;color:#64748b;margin-top:6px;margin-left:22px;">"${ackAllComment}"</p>` : ''}
         </div>
         ` : (Array.isArray(ackResponses) && ackResponses.length > 0) ? `
-        <div class="payment-info" style="background:#fefce8;border-color:#fde68a;">
-            <h4 style="color:#a16207;"><i class="fas fa-clipboard-check"></i> Acknowledgment Responses</h4>
+        <div class="payment-info" style="background:#FBEBCF;border-color:#F5D49B;">
+            <h4 style="color:#8A5A12;"><i class="fas fa-clipboard-check"></i> Acknowledgment Responses</h4>
             <div style="display:flex;flex-direction:column;gap:6px;margin-top:8px;">
                 ${ackResponses.map((resp, i) => `
                     <div style="display:flex;align-items:center;gap:8px;font-size:12px;">
-                        <span style="color:${resp === 'Yes' ? '#16a34a' : '#dc2626'};font-weight:700;min-width:28px;">${resp || '—'}</span>
+                        <span style="color:${resp === 'Yes' ? '#20A486' : '#b91c1c'};font-weight:700;min-width:28px;">${resp || '—'}</span>
                         <span style="color:#475569;">${ackLabels[i] || 'Question ' + (i + 1)}</span>
                         ${ackComments[i] ? `<span style="color:#94a3b8;margin-left:auto;">"${ackComments[i]}"</span>` : ''}
                     </div>
@@ -312,8 +312,8 @@ function renderScheduleCard(a, idx) {
         ` : ''}
 
         ${isCustom && customConfig ? `
-        <div class="payment-info" style="background:#f5f3ff;border-color:#d8b4fe;">
-            <h4 style="color:#6b21a8;"><i class="fas fa-wand-magic-sparkles"></i> Custom Configuration</h4>
+        <div class="payment-info" style="background:#E3EDF9;border-color:#C7D9EE;">
+            <h4 style="color:#102A56;"><i class="fas fa-wand-magic-sparkles"></i> Custom Configuration</h4>
             ${customConfig.boatPreviewImage || customConfig.color ? `
             <div style="margin-top:8px;">
                 <div style="display:flex;gap:8px;margin-bottom:8px;">
@@ -322,15 +322,15 @@ function renderScheduleCard(a, idx) {
                         <i class="fas fa-image"></i> Photo
                     </button>
                     <button type="button" onclick="showApprovalThree(${idx})"
-                        style="padding:6px 12px;border:1px solid #a855f7;border-radius:7px;background:#faf5ff;color:#6b21a8;font:600 11px Poppins,sans-serif;cursor:pointer;">
+                        style="padding:6px 12px;border:1px solid #C7D9EE;border-radius:7px;background:#E3EDF9;color:#102A56;font:600 11px Poppins,sans-serif;cursor:pointer;">
                         <i class="fas fa-cube"></i> 3D View
                     </button>
                     <button type="button" onclick="openApprovalThreeFullscreen(${idx})"
-                        style="padding:6px 12px;border:1px solid #a855f7;border-radius:7px;background:#faf5ff;color:#6b21a8;font:600 11px Poppins,sans-serif;cursor:pointer;">
+                        style="padding:6px 12px;border:1px solid #C7D9EE;border-radius:7px;background:#E3EDF9;color:#102A56;font:600 11px Poppins,sans-serif;cursor:pointer;">
                         <i class="fas fa-expand"></i> Fullscreen
                     </button>
                 </div>
-                <div style="position:relative;min-height:260px;border-radius:10px;border:1px solid #d8b4fe;overflow:hidden;background:#eef3f8;display:flex;align-items:center;justify-content:center;">
+                <div style="position:relative;min-height:260px;border-radius:10px;border:1px solid #C7D9EE;overflow:hidden;background:#EAF2FA;display:flex;align-items:center;justify-content:center;">
                     ${customConfig.boatPreviewImage ? `
                     <img id="approvalPreview-${idx}" src="${customConfig.boatPreviewImage}" alt="Custom Boat Preview"
                          onerror="boatImageOnError(this)"
@@ -360,10 +360,10 @@ function renderScheduleCard(a, idx) {
                 ${customConfig.railColor ? `<div style="display:flex;align-items:center;gap:8px;font-size:13px;"><span style="display:inline-block;width:20px;height:20px;border-radius:50%;background:${customConfig.railColor};border:2px solid #d1d5db;flex-shrink:0;"></span><span><strong>Rail:</strong> ${customConfig.railColorName || 'N/A'}</span></div>` : ''}
             </div>
             ${customConfig.items && customConfig.items.length > 0 ? `
-            <div style="margin-top:10px;display:flex;flex-direction:column;gap:4px;padding-top:10px;border-top:1px solid #e9d5ff;">
-                <div style="font-size:11px;font-weight:700;color:#6b21a8;text-transform:uppercase;margin-bottom:2px;">Price Breakdown</div>
+            <div style="margin-top:10px;display:flex;flex-direction:column;gap:4px;padding-top:10px;border-top:1px solid #C7D9EE;">
+                <div style="font-size:11px;font-weight:700;color:#102A56;text-transform:uppercase;margin-bottom:2px;">Price Breakdown</div>
                 ${customConfig.items.map(i => `<div style="font-size:12px;color:#475569;display:flex;justify-content:space-between;"><span>${i.name}</span><span>₱${Number(i.amount || 0).toLocaleString()}</span></div>`).join('')}
-                ${customConfig.totalPrice ? `<div style="font-size:13px;font-weight:800;color:#6b21a8;display:flex;justify-content:space-between;margin-top:4px;padding-top:4px;border-top:1px solid #e9d5ff;"><span>Total</span><span>${customConfig.totalPrice}</span></div>` : ''}
+                ${customConfig.totalPrice ? `<div style="font-size:13px;font-weight:800;color:#102A56;display:flex;justify-content:space-between;margin-top:4px;padding-top:4px;border-top:1px solid #C7D9EE;"><span>Total</span><span>${customConfig.totalPrice}</span></div>` : ''}
             </div>` : ''}
         </div>
         ` : ''}
@@ -434,8 +434,8 @@ function renderPaymentCard(a, idx) {
             </div>
         </div>
 
-        <div class="payment-info" style="background:#f0fdf4;border-color:#bbf7d0;">
-            <h4 style="color:#15803d;"><i class="fas fa-university"></i> Transaction Info</h4>
+        <div class="payment-info" style="background:#EFFBF8;border-color:#A5E0D5;">
+            <h4 style="color:#117061;"><i class="fas fa-university"></i> Transaction Info</h4>
             <div class="payment-amounts">
                 <div class="pa-item">
                     <span class="label">Bank</span>
@@ -457,11 +457,11 @@ function renderPaymentCard(a, idx) {
         </div>
 
         ${(p.proofImage || p.paymentProof) ? `
-        <div class="payment-info" style="background:#fefce8;border-color:#fde68a;">
-            <h4 style="color:#a16207;"><i class="fas fa-image"></i> Proof of Payment</h4>
+        <div class="payment-info" style="background:#FBEBCF;border-color:#F5D49B;">
+            <h4 style="color:#8A5A12;"><i class="fas fa-image"></i> Proof of Payment</h4>
             <div style="margin-top:8px;text-align:center;">
                 <img src="${p.proofImage || p.paymentProof}" alt="Proof of Payment" 
-                     style="max-width:100%;max-height:320px;border-radius:12px;border:2px solid #fde68a;cursor:pointer;object-fit:contain;"
+                     style="max-width:100%;max-height:320px;border-radius:12px;border:2px solid #F5D49B;cursor:pointer;object-fit:contain;"
                      onclick="window.open('${p.proofImage || p.paymentProof}', '_blank')" />
             </div>
         </div>
