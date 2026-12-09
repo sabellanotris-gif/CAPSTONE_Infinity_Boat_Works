@@ -2887,6 +2887,9 @@ window.addEventListener("DOMContentLoaded", async () => {
         match.cancelSignature = signature;
         match.cancelFee = fee;
         match.cancelMaterials = cancelMaterials;
+        // Capture the real status before we mutate this same object below. `match`
+        // and `order` reference the same object, so reading order.status after
+        // setting match.status would persist the new status as "previousStatus".
         match.previousStatus = order.status;
         match.cancelRequestedAt = now;
 
@@ -2908,7 +2911,7 @@ window.addEventListener("DOMContentLoaded", async () => {
                         cancelSignature: signature,
                         cancelFee: 0,
                         cancelMaterials: cancelMaterials,
-                        previousStatus: order.status,
+                        previousStatus: match.previousStatus,
                         cancelRequestedAt: now,
                         cancelApprovedAt: now
                     })
@@ -2947,7 +2950,7 @@ window.addEventListener("DOMContentLoaded", async () => {
                         cancelSignature: signature,
                         cancelFee: fee,
                         cancelMaterials: cancelMaterials,
-                        previousStatus: order.status,
+                        previousStatus: match.previousStatus,
                         cancelRequestedAt: now
                     })
                     .eq("orderId", match.orderId),

@@ -140,7 +140,7 @@ function renderManagerProjectRow(o) {
     : o.status === 'Rejected' || o.status === 'Cancelled' ? '#ef4444'
     : o.status === 'Approved' || o.status === 'In Progress' ? '#2563eb' : '#f59e0b';
   const image = o.buildType === 'custom' && o.customConfig?.boatPreviewImage
-    ? o.customConfig.boatPreviewImage : (o.boatImage || './images/boat1.jpg');
+    ? o.customConfig.boatPreviewImage : (o.boatImage || './images/boat2.jpg');
   return `
     <div class="project-row">
       <div class="project-info">

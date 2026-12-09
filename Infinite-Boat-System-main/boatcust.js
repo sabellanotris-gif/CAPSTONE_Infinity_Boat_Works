@@ -1298,6 +1298,17 @@ document.getElementById('submitReviewBtn').addEventListener('click', async () =>
   const customerName = sessionStorage.getItem('customerName') || '';
   const customerEmail = sessionStorage.getItem('customerEmail') || '';
   const customerPhone = sessionStorage.getItem('customerPhone') || '';
+
+  // boat_orders RLS requires "userId" = auth.uid() on INSERT. Without this the
+  // custom build would be rejected as an RLS violation for a logged-in customer.
+  const { data: { user: authUser } } = await supabase.auth.getUser();
+  const userId = authUser?.id || sessionStorage.getItem('userId') || '';
+  if (!userId) {
+    alert("Please sign in to submit your custom build.");
+    window.location.href = "login.html";
+    return;
+  }
+
   const priceNum = parseFloat(String(config.totalPrice).replace(/[^0-9.]/g, '')) || 0;
   const custPayMethod = draft?.paymentMethod || "Full Payment";
 
@@ -1332,6 +1343,7 @@ document.getElementById('submitReviewBtn').addEventListener('click', async () =>
 
   const order = {
     orderId: 'ORD-' + Date.now(),
+    userId: userId,
     boatName: draft.boatData.name + ' (Custom)',
     boatImage: draft.boatData.image,
     boatPrice: config.totalPrice,

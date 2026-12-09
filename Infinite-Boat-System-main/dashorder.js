@@ -497,7 +497,6 @@ async function approveCancellation(index) {
     if (!confirm('Approve this cancellation request? This will permanently cancel the order.')) return;
     const order = orders[index];
     const oldStatus = order.status;
-    order.previousStatus = order.status;
     order.status = 'Cancelled';
     order.orderPhase = 'Cancelled';
     order.progress = 0;
@@ -518,12 +517,19 @@ async function rejectCancellation(index) {
     if (!feedback.trim()) { alert('Please provide a reason.'); return; }
     const order = orders[index];
     const oldStatus = order.status;
-    const prevStatus = order.previousStatus || 'Pending';
+    // Older cancellation requests could store the request status itself as
+    // "previousStatus". Never restore an order to a cancellation status when
+    // rejecting — fall back to Approved (the only status cancellable from the
+    // customer side).
+    const storedPrev = order.previousStatus;
+    const prevStatus = storedPrev && storedPrev !== 'Cancellation Requested' && storedPrev !== 'Cancelled'
+        ? storedPrev
+        : 'Approved';
     order.status = prevStatus;
     order.cancelRejectFeedback = feedback.trim();
     order.cancelRejectedAt = new Date().toISOString();
     const result = await handleDbError(
-        supabase.from("boat_orders").update({ status: prevStatus, cancelRejectFeedback: feedback.trim(), cancelRejectedAt: new Date().toISOString() }).eq("orderId", order.orderId),
+        supabase.from("boat_orders").update({ status: prevStatus, previousStatus: prevStatus, cancelRejectFeedback: feedback.trim(), cancelRejectedAt: new Date().toISOString() }).eq("orderId", order.orderId),
         "Reject cancellation"
     );
     if (result?.error) { order.status = oldStatus; return; }

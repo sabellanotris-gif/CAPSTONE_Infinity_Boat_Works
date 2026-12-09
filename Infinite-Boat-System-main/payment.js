@@ -259,6 +259,7 @@ function renderWorkersChips(workers, containerId) {
 }
 
 (async () => {
+    if (!savedOrder || !savedOrder.orderId) return;
     workersCache = await loadWorkersForOrder(savedOrder.orderId);
     renderWorkersChips(workersCache, "workersList");
 })();
