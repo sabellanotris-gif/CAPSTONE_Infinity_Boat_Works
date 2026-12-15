@@ -27,7 +27,7 @@
       label: "Sales & Finance",
       children: [
         { label: "Sales Report", href: "dashsales.html" },
-        { label: "Payments", href: "dashpayment.html", adminOnly: true },
+        { label: "Payments", href: "dashpayment.html" },
         { label: "Analytics", href: "dashanalytics.html" }
       ]
     },
@@ -49,7 +49,7 @@
         { label: "Inventory", href: "dashinventory.html", adminOnly: true }
       ]
     },
-    { label: "Approvals", href: "dashapproval.html", adminOnly: true },
+    { label: "Approvals", href: "dashapproval.html" },
 
   ];
 

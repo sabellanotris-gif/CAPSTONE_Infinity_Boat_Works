@@ -239,9 +239,10 @@ img { display: block; }
   white-space: nowrap;
 }
 
-.pending  { background: #E49A32;color:#102A56; }
-.approved { background: #20A486;color:#102A56; }
-.rejected { background: #b91c1c; }
+.status { background: #fff; border: 1.5px solid transparent; }
+.pending  { background: #fff; color: #b45309; border-color: #f59e0b; }
+.approved { background: #fff; color: #15803d; border-color: #22c55e; }
+.rejected { background: #fff; color: #b91c1c; border-color: #ef4444; }
 
 /* =========================================================
    DETAILS GRID

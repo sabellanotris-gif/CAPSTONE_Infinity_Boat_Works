@@ -218,11 +218,14 @@ body {
     border-radius: 50px;
     font-size: 12px;
     font-weight: 700;
+    background: #fff;
+    border: 1.5px solid transparent;
 }
 
 .status-pill.pending {
-    background: #FBEBCF;
-    color: #8A5A12;
+    background: #fff;
+    color: #b45309;
+    border-color: #f59e0b;
 }
 
 /* Card Details Grid */

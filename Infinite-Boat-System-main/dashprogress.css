@@ -97,20 +97,23 @@
 
 .progress-status.approved
 {
-    background:#20A486;
-    color:#102A56;
+    background:#fff;
+    color:#15803d;
+    border:1.5px solid #22c55e;
 }
 
 .progress-status.pending
 {
-    background:#E49A32;
-    color:#102A56;
+    background:#fff;
+    color:#b45309;
+    border:1.5px solid #f59e0b;
 }
 
 .progress-status.rejected
 {
-    background:#b91c1c;
-    color:white;
+    background:#fff;
+    color:#b91c1c;
+    border:1.5px solid #ef4444;
 }
 
 /* =====================

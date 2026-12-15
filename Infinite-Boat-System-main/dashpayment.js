@@ -10,7 +10,7 @@ window.handleLogout = async function () {
 
 // Session & role guard
 (async () => {
-  await window.requireRole(["admin"]);
+  await window.requireRole(["admin", "manager"]);
 })();
 
 const WORKER_REGISTRY = [
@@ -191,6 +191,7 @@ async function loadPayments() {
                 <div class="button-group">
                     ${status === "Pending" ? `
                     <button class="approve-btn" data-index="${index}">Approve Payment</button>
+                    <button class="reject-btn" data-index="${index}">Reject Payment</button>
                     ` : `
                     <button class="view-btn" data-index="${index}">View Details</button>
                     `}
@@ -316,25 +317,77 @@ async function approvePayment(index) {
     showToast('Payment approved successfully!', 'success');
 }
 
+async function rejectPayment(index) {
+    const payment = payments[index];
+    if (!payment) return;
+
+    const reason = prompt('Enter reason for rejecting this payment:');
+    if (reason === null) return;
+    if (!reason.trim()) { alert('Please provide a reason.'); return; }
+
+    if (!confirm('Reject this payment?')) return;
+
+    const oldStatus = payment.status;
+    payment.status = "Rejected";
+    payment.paymentStatus = "Rejected";
+    const trimmedReason = reason.trim();
+
+    // Try saving with rejectionReason; if the column doesn't exist yet, retry with status only.
+    let result = await supabase.from("dashboard_payments").update({
+        status: "Rejected",
+        rejectionReason: trimmedReason
+    }).eq("id", payment.id);
+
+    if (result?.error && /rejectionReason|column/i.test(result.error.message || "")) {
+        console.warn("[RejectPayment] rejectionReason column missing, retrying status-only:", result.error.message);
+        result = await handleDbError(
+            supabase.from("dashboard_payments").update({ status: "Rejected" }).eq("id", payment.id),
+            "Reject payment"
+        );
+    } else if (result?.error) {
+        // Surface non-schema errors through the normal handler/toast path.
+        result = await handleDbError(Promise.resolve(result), "Reject payment");
+    }
+
+    if (result?.error) {
+        payment.status = oldStatus;
+        payment.paymentStatus = oldStatus;
+        return;
+    }
+
+    payment.rejectionReason = trimmedReason;
+    sendEmailNotification({
+        type: "payment_rejected",
+        recipient: payment.customerEmail,
+        data: { ...payment, rejectionReason: trimmedReason }
+    });
+
+    loadPayments();
+    showToast('Payment rejected. Customer has been notified.', 'info');
+}
+
 document.addEventListener('click', (e) => {
-    const btn = e.target.closest('.approve-btn, .view-btn');
+    const btn = e.target.closest('.approve-btn, .reject-btn, .view-btn');
     if (!btn) return;
     const index = parseInt(btn.dataset.index);
     if (btn.classList.contains('approve-btn')) {
         approvePayment(index);
+    } else if (btn.classList.contains('reject-btn')) {
+        rejectPayment(index);
     } else if (btn.classList.contains('view-btn')) {
         const pay = payments[index];
         const modal = document.getElementById('paymentModal');
         const body = document.getElementById('paymentModalBody');
         body.innerHTML = `
         <div class="resp-grid resp-grid--2" style="gap:12px;">
-            <div><strong>Customer</strong><p>${pay.customerName || 'N/A'}</p></div>
-            <div><strong>Boat</strong><p>${pay.boatName || 'N/A'}</p></div>
-            <div><strong>Bank</strong><p>${pay.bankName || 'N/A'}</p></div>
+            <div><strong>Customer</strong><p>${escapeHtml(pay.customerName || 'N/A')}</p></div>
+            <div><strong>Boat</strong><p>${escapeHtml(pay.boatName || 'N/A')}</p></div>
+            <div><strong>Bank</strong><p>${escapeHtml(pay.bankName || 'N/A')}</p></div>
             <div><strong>Amount Paid</strong><p>${fmt(pay.amountPaid)}</p></div>
-            <div><strong>Reference</strong><p>${pay.referenceNumber || 'N/A'}</p></div>
+            <div><strong>Reference</strong><p>${escapeHtml(pay.referenceNumber || 'N/A')}</p></div>
             <div><strong>Date</strong><p>${pay.submittedDate ? new Date(pay.submittedDate).toLocaleString() : 'N/A'}</p></div>
             <div><strong>Status</strong><p><span class="status ${getPaymentStatus(pay).toLowerCase()}">${getPaymentStatus(pay)}</span></p></div>
+            ${pay.rejectionReason ? `<div class="full-width"><strong>Rejection Reason</strong><p>${escapeHtml(pay.rejectionReason)}</p></div>` : ''}
         </div>`;
         modal.classList.add('show');
     }

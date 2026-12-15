@@ -638,7 +638,8 @@ img
 
 .paid-status,
 .pending-status,
-.construction-status
+.construction-status,
+.rejected-status
 {
     padding:10px 16px;
 
@@ -647,22 +648,36 @@ img
     font-size:13px;
     font-weight:700;
 
-    color:#ffffff;
+    background:#fff;
+    border:1.5px solid transparent;
 }
 
 .paid-status
 {
-    background:#20A486;color:#102A56;
+    background:#fff;
+    color:#15803d;
+    border-color:#22c55e;
 }
 
 .pending-status
 {
-    background:#E49A32;color:#102A56;
+    background:#fff;
+    color:#b45309;
+    border-color:#f59e0b;
 }
 
 .construction-status
 {
-    background:#102A56;
+    background:#fff;
+    color:#102A56;
+    border-color:#102A56;
+}
+
+.rejected-status
+{
+    background:#fff;
+    color:#b91c1c;
+    border-color:#ef4444;
 }
 
 

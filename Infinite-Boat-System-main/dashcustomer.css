@@ -154,14 +154,15 @@ tbody tr:hover { background: #f8fafc; }
 .order-id { font-size: 10px; color: #94a3b8; font-family: 'Poppins', ui-monospace, monospace; }
 .list-gap { margin-left: auto; }
 .list-status { font-size: 10px; font-weight: 800; padding: 3px 10px; border-radius: 999px; text-transform: uppercase; letter-spacing: .4px; }
-.list-status.pending { background: #FBEBCF; color: #8A5A12; }
-.list-status.under-review { background: #E3EDF9; color: #102A56; }
-.list-status.revision { background: #FBEBCF; color: #8A5A12; }
-.list-status.approved { background: #E3EDF9; color: #102A56; }
-.list-status.in-progress { background: #E3EDF9; color: #102A56; }
-.list-status.completed, .list-status.delivered { background: #D9F2EC; color: #117061; }
-.list-status.cancelled, .list-status.rejected { background: #fee2e2; color: #b91c1c; }
-.list-status.full-payment, .list-status.paid { background: #D9F2EC; color: #117061; }
+.list-status { border: 1.5px solid transparent; }
+.list-status.pending { background: #fff; color: #b45309; border-color: #f59e0b; }
+.list-status.under-review { background: #fff; color: #102A56; border-color: #94a3b8; }
+.list-status.revision { background: #fff; color: #b45309; border-color: #f59e0b; }
+.list-status.approved { background: #fff; color: #15803d; border-color: #22c55e; }
+.list-status.in-progress { background: #fff; color: #1d4ed8; border-color: #60a5fa; }
+.list-status.completed, .list-status.delivered { background: #fff; color: #15803d; border-color: #22c55e; }
+.list-status.cancelled, .list-status.rejected { background: #fff; color: #b91c1c; border-color: #ef4444; }
+.list-status.full-payment, .list-status.paid { background: #fff; color: #15803d; border-color: #22c55e; }
 .list-pill { background: #f1f5f9; color: #334155; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
 .list-empty { text-align: center; padding: 20px 10px; color: #94a3b8; font-size: 13px; }
 .view-link { margin-left: auto; font-size: 11px; color: #2878B8; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; }
@@ -172,9 +173,10 @@ tbody tr:hover { background: #f8fafc; }
 .payment-row .amt { margin-left: auto; font-weight: 800; color: #117061; font-variant-numeric: tabular-nums; }
 .payment-row .meta { font-size: 11px; color: #64748b; }
 .payment-row .status { font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 999px; text-transform: uppercase; }
-.payment-row .status.approved { background: #D9F2EC; color: #117061; }
-.payment-row .status.pending { background: #FBEBCF; color: #8A5A12; }
-.payment-row .status.rejected { background: #fee2e2; color: #b91c1c; }
+.payment-row .status { border: 1.5px solid transparent; }
+.payment-row .status.approved { background: #fff; color: #15803d; border-color: #22c55e; }
+.payment-row .status.pending { background: #fff; color: #b45309; border-color: #f59e0b; }
+.payment-row .status.rejected { background: #fff; color: #b91c1c; border-color: #ef4444; }
 
 /* DELETE MODAL */
 .delete-modal-content { max-width: 480px; text-align: center; padding: 28px; }

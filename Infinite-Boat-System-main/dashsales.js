@@ -146,7 +146,7 @@ function renderTransactions(orders, payments) {
         customer: o.customerName || o.name || 'Unknown',
         price: '₱' + p.toLocaleString(),
         status: o.status === 'Completed' ? 'Paid' : o.status === 'Approved' ? 'Active' : (o.status === 'Pending' || o.status === 'Pending Signing' ? 'Pending' : o.status),
-        statusClass: o.status === 'Completed' ? 'paid-status' : (o.status === 'Approved' ? 'paid-status' : (o.status === 'Cancelled' ? 'pending-status' : 'pending-status')),
+        statusClass: o.status === 'Completed' ? 'paid-status' : (o.status === 'Approved' ? 'paid-status' : (o.status === 'Cancelled' || o.status === 'Rejected' ? 'rejected-status' : 'pending-status')),
         date: o.date || o.createdAt || ''
       });
     }
@@ -165,7 +165,7 @@ function renderTransactions(orders, payments) {
         customer: p.customerName || 'Unknown',
         price: '₱' + amt.toLocaleString(),
         status: p.status === 'Approved' ? 'Paid' : (p.status === 'Pending' ? 'Pending' : p.status || 'Pending'),
-        statusClass: p.status === 'Approved' ? 'paid-status' : (p.status === 'Pending' ? 'pending-status' : 'pending-status'),
+        statusClass: p.status === 'Approved' ? 'paid-status' : (p.status === 'Rejected' ? 'rejected-status' : 'pending-status'),
         date: p.submittedDate || p.createdAt || ''
       });
     }
@@ -222,7 +222,7 @@ function renderSalesTable(orders, payments) {
       <td data-label="Boat">${r.boat}</td>
       <td data-label="Method">${r.method}</td>
       <td data-label="Amount">${r.amount}</td>
-      <td data-label="Status"><span class="${r.status === 'Paid' || r.status === 'Active' ? 'paid-status' : 'pending-status'}">${r.status}</span></td>
+      <td data-label="Status"><span class="${r.status === 'Paid' || r.status === 'Active' ? 'paid-status' : (r.status === 'Rejected' || r.status === 'Cancelled' ? 'rejected-status' : 'pending-status')}">${r.status}</span></td>
       <td data-label="Date">${r.date}</td>
     </tr>
   `).join('');

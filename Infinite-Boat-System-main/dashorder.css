@@ -134,9 +134,10 @@ button { border: none; outline: none; cursor: pointer; }
   font-size: 12px; font-weight: 700; white-space: nowrap;
   flex-shrink: 0;
 }
-.status.approved { background: #20A486;color:#102A56; }
-.status.pending  { background: #E49A32;color:#102A56; }
-.status.rejected { background: #b91c1c; }
+.status { border: 1.5px solid transparent; }
+.status.approved { background: #fff; color: #15803d; border-color: #22c55e; }
+.status.pending  { background: #fff; color: #b45309; border-color: #f59e0b; }
+.status.rejected { background: #fff; color: #b91c1c; border-color: #ef4444; }
 
 /* ORDER DETAILS */
 .order-details {

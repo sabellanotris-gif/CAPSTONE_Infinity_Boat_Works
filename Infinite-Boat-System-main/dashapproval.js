@@ -10,7 +10,7 @@ window.handleLogout = async function () {
 
 // Session & role guard
 (async () => {
-  await window.requireRole(["admin"]);
+  await window.requireRole(["admin", "manager"]);
 })();
 
 let allApprovals = [];
@@ -703,18 +703,28 @@ window.rejectPaymentApproval = async function(idx) {
     if (!reason.trim()) { alert('Please provide a reason.'); return; }
 
     const payment = a.data;
+    const trimmedReason = reason.trim();
 
-    const result = await handleDbError(
-        supabase.from('dashboard_payments').update({
-            status: 'Rejected',
-            rejectionReason: reason.trim()
-        }).eq('id', payment.id),
-        'Reject payment'
-    );
+    // Try saving with rejectionReason; if the column doesn't exist yet, retry with status only.
+    let result = await supabase.from('dashboard_payments').update({
+        status: 'Rejected',
+        rejectionReason: trimmedReason
+    }).eq('id', payment.id);
+
+    if (result?.error && /rejectionReason|column/i.test(result.error.message || "")) {
+        console.warn('[RejectPayment] rejectionReason column missing, retrying status-only:', result.error.message);
+        result = await handleDbError(
+            supabase.from('dashboard_payments').update({ status: 'Rejected' }).eq('id', payment.id),
+            'Reject payment'
+        );
+    } else if (result?.error) {
+        result = await handleDbError(Promise.resolve(result), 'Reject payment');
+    }
 
     if (result?.error) return;
 
-    sendEmailNotification({ type: 'payment_rejected', recipient: payment.customerEmail || a.order?.customerEmail, data: { ...payment, rejectionReason: reason.trim() } });
+    payment.rejectionReason = trimmedReason;
+    sendEmailNotification({ type: 'payment_rejected', recipient: payment.customerEmail || a.order?.customerEmail, data: { ...payment, rejectionReason: trimmedReason } });
     showToast('Payment rejected. Customer has been notified.', 'info');
     loadData();
 };

@@ -439,12 +439,12 @@ td
 
 .available
 {
-    background:#20A486;color:#102A56;
+    background:#fff;color:#15803d;border:1.5px solid #22c55e;
 }
 
 .low-stock
 {
-    background:#b91c1c;
+    background:#fff;color:#b91c1c;border:1.5px solid #ef4444;
 }
 
 

@@ -772,16 +772,23 @@ body.minimal-mode .analytics-card p {
 
 .status.paid,
 .status.approved {
-  background: #20A486;color:#102A56;
+  background: #fff;
+  color: #15803d;
+  border: 1.5px solid #22c55e;
 }
 
 .status.pending {
-  background: #E49A32;color:#102A56;
+  background: #fff;
+  color: #b45309;
+  border: 1.5px solid #f59e0b;
 }
 
 .status.rejected {
-  background: #b91c1c;
+  background: #fff;
+  color: #b91c1c;
+  border: 1.5px solid #ef4444;
 }
+
 
 /* =========================================
    PAYMENT ITEMS
@@ -916,15 +923,18 @@ body.minimal-mode .analytics-card p {
   border-radius: 999px;
   font-size: 12px;
   font-weight: 700;
-  color: #fff;
+  background: #fff;
+  border: 1.5px solid transparent;
 }
 
 .generated {
-  background: #20A486;color:#102A56;
+  color: #15803d;
+  border-color: #22c55e;
 }
 
 .waiting {
-  background: #E49A32;color:#102A56;
+  color: #b45309;
+  border-color: #f59e0b;
 }
 
 /* =========================================
