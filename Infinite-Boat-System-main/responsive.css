@@ -433,4 +433,19 @@ img, video, canvas { max-width: 100%; }
 @media (min-width: 1025px) and (max-height: 820px) {
   body { zoom: 0.82; }
   body.auth-page { zoom: 1 !important; }
+
+  /* 3D configurator: keep the original 3-column look, but stop the grid
+     from growing past the viewport. Sidebars scroll; the viewer stays
+     centered and visible instead of falling below the fold. */
+  body.customizer-page { overflow: hidden; }
+  .app-container {
+    height: 100vh !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+  }
+  .app-container > * { min-height: 0 !important; }
+  .app-container > .sidebar { overflow-y: auto !important; }
+  .viewer-section { height: 100% !important; min-height: 0 !important; }
+  .viewer-wrapper { min-height: 0 !important; }
+  .bottom-cards { flex-shrink: 0 !important; }
 }
