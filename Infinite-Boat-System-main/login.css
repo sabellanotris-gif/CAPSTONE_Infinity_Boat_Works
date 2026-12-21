@@ -381,24 +381,6 @@ body
     text-decoration:none;
 }
 
-.switch-account
-{
-    text-align:center;
-    margin-top:6px;
-    font-size:13px;
-}
-
-.switch-account a
-{
-    color:#64748b;
-    text-decoration:none;
-}
-
-.switch-account a:hover
-{
-    color:#2f62ff;
-}
-
 /* =========================
    RIGHT SIDE
 ========================= */
@@ -625,12 +607,6 @@ body
     {
         margin-top:12px !important;
         font-size:13px !important;
-    }
-
-    .switch-account
-    {
-        margin-top:4px !important;
-        font-size:12px !important;
     }
 
     .overlay
