@@ -144,43 +144,7 @@ body
 }
 
 
-.divider
-{
-    text-align:center;
 
-    position:relative;
-
-    margin-bottom:28px;
-
-    color:#777;
-
-    font-size:24px;
-}
-
-.divider::before,
-.divider::after
-{
-    content:'';
-
-    position:absolute;
-
-    top:50%;
-
-    width:32%;
-    height:1px;
-
-    background:#ddd;
-}
-
-.divider::before
-{
-    left:0;
-}
-
-.divider::after
-{
-    right:0;
-}
 
 
 input
@@ -740,12 +704,6 @@ form input
         margin-bottom:10px !important;
     }
 
-    .divider
-    {
-        font-size:12px !important;
-        margin-bottom:10px !important;
-    }
-
     form label
     {
         font-size:12px !important;
@@ -999,11 +957,6 @@ form input
         height:58px;
 
         font-size:24px;
-    }
-
-    .divider
-    {
-        font-size:18px;
     }
 
     form label
