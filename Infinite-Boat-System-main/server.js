@@ -910,6 +910,10 @@ app.post("/api/notifications/order-status", authenticate, requireAdminOrManager,
         .maybeSingle();
       targetUserId = customer?.id || null;
     }
+
+    // Staff (admin + project manager) get the same event; the customer gets a
+    // personal notification on the notifications table.
+    await notifyStaff({ title, message, type, orderId });
     const inserted = targetUserId ? await notifyUser(targetUserId, { title, message, type, orderId }) : false;
     res.json({ success: inserted, title, message });
   } catch (err) {

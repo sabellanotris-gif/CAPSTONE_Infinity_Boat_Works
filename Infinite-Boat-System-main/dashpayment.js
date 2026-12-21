@@ -362,6 +362,24 @@ async function rejectPayment(index) {
         data: { ...payment, rejectionReason: trimmedReason }
     });
 
+    // Also record the rejection for the linked order so the customer gets an
+    // in-app notification, and admin/manager are notified too.
+    if (payment.orderId) {
+        try {
+            const { data: { session } } = await supabase.auth.getSession();
+            const token = session?.access_token;
+            if (token && API_BASE) {
+                await fetch(API_BASE + "/notifications/order-status", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+                    body: JSON.stringify({ orderId: payment.orderId, status: "Rejected", reason: trimmedReason, title: "Payment Rejected", type: "rejection" })
+                });
+            }
+        } catch (e) {
+            console.error("Order status notification failed:", e);
+        }
+    }
+
     loadPayments();
     showToast('Payment rejected. Customer has been notified.', 'info');
 }

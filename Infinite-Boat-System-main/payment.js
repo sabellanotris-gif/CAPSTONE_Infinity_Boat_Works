@@ -925,6 +925,21 @@ document.getElementById("proceedPaymentBtn")?.addEventListener("click", async ()
         })
         .eq("orderId", savedOrder.orderId);
       if (cancelError) console.error("Failed to finalize cancellation:", cancelError);
+      try {
+        if (savedOrder?.orderId) {
+          const { data: { session } } = await supabase.auth.getSession();
+          const token = session?.access_token;
+          if (token && API_BASE) {
+            await fetch(API_BASE + "/notifications/order-status", {
+              method: "POST",
+              headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+              body: JSON.stringify({ orderId: savedOrder.orderId, status: "Cancelled", reason: "Cancelled (Fee Paid)" })
+            });
+          }
+        }
+      } catch (e) {
+        console.error("Order status notification failed:", e);
+      }
       localStorage.removeItem("cancelPaymentMode");
     }
 

@@ -253,6 +253,21 @@ async function saveOrders() {
   }
 }
 
+async function notifyOrderStatus(order, status, reason, extra) {
+  try {
+    const { data: { session } } = await supabase.auth.getSession();
+    const token = session?.access_token;
+    if (!token || !API_BASE) return;
+    await fetch(API_BASE + "/notifications/order-status", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+      body: JSON.stringify(Object.assign({ orderId: order.orderId, status, reason }, extra || {}))
+    });
+  } catch (e) {
+    console.error("Order status notification failed:", e);
+  }
+}
+
 function isClosedOrderStatus(order) {
   if (!order) return false;
   const status = String(order.status || "");
@@ -2932,6 +2947,8 @@ window.addEventListener("DOMContentLoaded", async () => {
                 "Auto-cancelling order"
             );
             if (error) return;
+
+            await notifyOrderStatus(match, "Cancelled", match.cancelReason || undefined);
 
             sendEmailNotification({ type: "cancellation_requested", recipient: customerEmail, data: match });
             sendEmailNotification({ type: "cancellation_requested", recipient: ADMIN_EMAIL, data: match });
