@@ -287,20 +287,6 @@ document.getElementById("resendLink")?.addEventListener("click", function (e) {
   if (email) window.resendVerification(email);
 });
 
-window.googleLogin = async function () {
-  const { error } = await supabase.auth.signInWithOAuth({
-    provider: "google",
-    options: {
-      redirectTo: window.location.origin + "/login.html",
-    },
-  });
-
-  if (error) {
-    console.log(error);
-    alert(error.message);
-  }
-};
-
 document.getElementById("loginForm").addEventListener("submit", (e) => {
   e.preventDefault();
   login();

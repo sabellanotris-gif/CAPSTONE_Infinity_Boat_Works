@@ -118,83 +118,6 @@ body
 }
 
 /* =========================
-   SOCIAL BUTTONS
-========================= */
-
-.social
-{
-    display:flex;
-    gap:15px;
-
-    margin-bottom:25px;
-
-    flex-wrap:wrap;
-}
-
-.social button
-{
-    width:65px;
-    height:55px;
-
-    border:1px solid #ddd;
-    border-radius:12px;
-
-    background:#fff;
-
-    font-size:22px;
-
-    cursor:pointer;
-
-    transition:0.3s;
-}
-
-.social button:hover
-{
-    background:#284062;
-    color:#fff;
-}
-
-/* =========================
-   DIVIDER
-========================= */
-
-.divider
-{
-    text-align:center;
-
-    color:#888;
-
-    margin:25px 0;
-
-    position:relative;
-}
-
-.divider::before,
-.divider::after
-{
-    content:'';
-
-    position:absolute;
-
-    top:50%;
-
-    width:32%;
-    height:1px;
-
-    background:#ddd;
-}
-
-.divider::before
-{
-    left:0;
-}
-
-.divider::after
-{
-    right:0;
-}
-
-/* =========================
    INPUTS
 ========================= */
 
@@ -663,17 +586,6 @@ body
     .left p
     {
         font-size:16px;
-    }
-
-    .social
-    {
-        justify-content:center;
-    }
-
-    .social button
-    {
-        width:58px;
-        height:50px;
     }
 
     .overlay
