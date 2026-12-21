@@ -53,6 +53,18 @@ nav a:hover::after { width: 100%; }
 .build-select-btn { width: 100%; border: none; padding: 16px; border-radius: 16px; background: linear-gradient(90deg, #2563eb, #1d4ed8); color: white; font-size: 15px; font-weight: 700; cursor: pointer; transition: .3s; }
 .build-select-btn:hover { transform: translateY(-2px); }
 .build-select-btn.custom-btn { background: linear-gradient(90deg, #7c3aed, #6d28d9); }
+.build-select-btn:disabled,
+.build-select-btn[aria-disabled="true"] {
+    opacity: 0.55;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+    filter: grayscale(0.2);
+}
+.build-select-btn:disabled:hover,
+.build-select-btn[aria-disabled="true"]:hover {
+    transform: none;
+}
 
 /* ========== INFO PAGE ========== */
 .info-page { }

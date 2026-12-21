@@ -42,7 +42,6 @@ const standardTerms = [
 ];
 
 const customTerms = [
-    "All custom designs are subject to engineering approval before production.",
     "Customizations may affect the standard warranty coverage.",
     "Additional costs for customizations must be settled before production begins.",
     "Design revisions requested after submission may extend review time.",
@@ -67,6 +66,11 @@ let buildType = null;
 let currentStep = 1;
 let ackResponses = {};
 let boatData = null;
+
+function canUse3DCustomizer() {
+    const name = String(boatData?.name || "").toLowerCase();
+    return name.includes("1950");
+}
 
 // Calendar state
 let calDate = new Date();
@@ -98,7 +102,10 @@ async function init() {
     }
     document.getElementById("submitOrder").addEventListener("click", submitOrder);
     document.getElementById("selectStandard").addEventListener("click", () => selectBuild("standard"));
-    document.getElementById("selectCustom").addEventListener("click", () => selectBuild("custom"));
+    document.getElementById("selectCustom").addEventListener("click", () => {
+        if (!canUse3DCustomizer()) return;
+        selectBuild("custom");
+    });
 
     initCalendar();
     populateTimeOptions();
@@ -152,6 +159,15 @@ async function init() {
     document.getElementById("orderBoatPrice").textContent = boatData.price;
     document.getElementById("orderBuildTime").innerHTML = boatData.buildTime || "N/A";
     document.getElementById("orderDownPayment").textContent = boatData.downpayment || "N/A";
+
+    const customBtn = document.getElementById("selectCustom");
+    const customCard = document.getElementById("customCard");
+    if (customBtn && !canUse3DCustomizer()) {
+        customBtn.disabled = true;
+        customBtn.setAttribute("aria-disabled", "true");
+        customBtn.title = "3D customization is available for the 1950 Passenger Boat only.";
+        if (customCard) customCard.classList.add("custom-unavailable");
+    }
 
     const phoneInput = document.getElementById("customerPhoneInput");
     if (phoneInput) phoneInput.value = sessionStorage.getItem("customerPhone") || "";

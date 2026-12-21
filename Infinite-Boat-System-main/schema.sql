@@ -106,7 +106,10 @@ CREATE TABLE public.dashboard_payments (
   "bank" TEXT DEFAULT '',
   "reference" TEXT DEFAULT '',
   "proofImage" TEXT DEFAULT '',
+  "accountName" TEXT DEFAULT '',
+  "accountNumber" TEXT DEFAULT '',
   "status" TEXT DEFAULT 'Pending',
+  "rejectionReason" TEXT DEFAULT '',
   "remainingBalance" NUMERIC DEFAULT 0,
   "createdAt" TIMESTAMPTZ DEFAULT NOW(),
   "updatedAt" TIMESTAMPTZ DEFAULT NOW()
