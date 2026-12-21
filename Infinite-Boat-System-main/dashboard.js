@@ -724,9 +724,10 @@ function renderDonutCharts() {
     if (!container) return;
 
     const totalRevenue = allOrders.filter(isBillableOrder).reduce((s, o) => s + cleanPrice(o.boatPrice || o.price), 0);
-    const collected = allPayments.filter(p => p.status === 'Approved' && (!p.orderId || allOrders.some(o => o.orderId && String(o.orderId) === String(p.orderId)))).reduce((s, p) => s + cleanPrice(p.amountPaid ?? p.amount ?? 0), 0);
+    const billableIdSet = new Set(allOrders.filter(isBillableOrder).map(o => String(o.orderId || "")).filter(Boolean));
+    const collected = allPayments.filter(p => p.status === 'Approved' && (!p.orderId || billableIdSet.has(String(p.orderId)))).reduce((s, p) => s + cleanPrice(p.amountPaid ?? p.amount ?? 0), 0);
     const remaining = Math.max(0, totalRevenue - collected);
-    const revPct = totalRevenue > 0 ? Math.round((collected / totalRevenue) * 100) : 0;
+    const revPct = totalRevenue > 0 ? Math.min(100, Math.round((collected / totalRevenue) * 100)) : 0;
 
     const statusGroups = [
         { label: 'Completed', color: '#20A486', count: allOrders.filter(o => o.status === 'Completed').length },
