@@ -424,3 +424,224 @@ img, video, canvas { max-width: 100%; }
   .nav-toggle span::before,
   .nav-toggle span::after { transition: none !important; }
 }
+
+/* =========================================================
+   1366 x 768 LAPTOP PRESENTATION
+   Shared compaction for dashboards, customer pages and the
+   landing hero. Active only on short laptop viewports, so
+   phone/tablet rules above and large monitors stay untouched.
+   ========================================================= */
+@media (min-width: 1025px) and (max-height: 820px) {
+
+  /* ---- Admin / manager shell ---- */
+  .sidebar {
+    width: 220px !important;
+    padding: 14px 12px !important;
+  }
+  .sidebar .logo { font-size: 22px !important; margin-bottom: 14px !important; }
+  .sidebar .logo img { width: 44px !important; height: 44px !important; }
+  .sidebar-menu, .nav-group { gap: 3px !important; }
+  .sidebar-menu a, .nav-group-btn {
+    font-size: 13px !important;
+    padding: 7px 10px !important;
+    gap: 8px !important;
+    min-height: 34px !important;
+  }
+  .sidebar-menu a i, .nav-group-btn i { font-size: 14px !important; width: 16px !important; }
+  .nav-sub a { min-height: 30px !important; padding: 5px 10px !important; font-size: 12px !important; }
+  .logout-btn { padding: 8px !important; font-size: 12px !important; }
+
+  .main-content,
+  .dashboard-layout > .main-content {
+    margin-left: 220px !important;
+    width: calc(100% - 220px) !important;
+    padding: 10px 14px !important;
+  }
+
+  .topbar, .main-header { margin-bottom: 8px !important; gap: 10px !important; }
+  .topbar h1, .topbar h2,
+  .main-header h1, .table-header h2 { font-size: 20px !important; }
+  .topbar p { display: none !important; }
+  .topbar-right, .topbar-actions { gap: 8px !important; }
+  .notification-btn, .compact-toggle-btn,
+  .profile-image, .profile-image-btn, .profile-dropdown-avatar {
+    width: 36px !important;
+    height: 36px !important;
+  }
+  .profile-image, .profile-dropdown-avatar { border-width: 2px !important; }
+
+  .quick-actions { gap: 8px !important; margin-bottom: 8px !important; }
+  .quick-actions button { padding: 5px 10px !important; font-size: 12px !important; }
+
+  /* ---- Stat cards, charts and dashboard panels ---- */
+  .stats-grid, .dd-stats, .analytics-section, .resp-grid { gap: 8px !important; margin-bottom: 8px !important; }
+  .stats-grid, .dd-stats, .analytics-section {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  }
+  .stat-card, .dd-stat, .analytics-card, .summary-card, .build-card {
+    padding: 8px 10px !important;
+    border-radius: 12px !important;
+    gap: 8px !important;
+  }
+  .stat-card h2, .dd-stat-num, .summary-card p, .summary-card h2,
+  .kpi-value, .stat-number, .stat-value, .total-price, .donut-label,
+  .circle h2, .analytics-card h2 { font-size: 22px !important; margin: 0 !important; }
+  .stat-card h3, .analytics-card h3, .analytics-card p,
+  .stat-card span, .stat-info p, .stat-info h3 { font-size: 11px !important; margin: 0 !important; }
+  .stat-icon, .summary-icon, .build-icon, .modal-header-icon, .type-icon {
+    width: 34px !important;
+    height: 34px !important;
+    font-size: 16px !important;
+  }
+  .circle, .circle-wrap { width: 56px !important; height: 56px !important; margin: 0 !important; }
+  .circle::before { width: 40px !important; height: 40px !important; }
+  .chart-area { height: 180px !important; padding: 10px 12px 0 !important; gap: 8px !important; }
+
+  .dashboard-grid { gap: 8px !important; margin-bottom: 8px !important; }
+  .dashboard-card, .large-card, .small-card {
+    padding: 10px !important;
+    min-height: 0 !important;
+    border-radius: 12px !important;
+  }
+  .card-header { margin-bottom: 6px !important; }
+  .card-header h2, .section-header h2 { font-size: 14px !important; }
+  .card-header button, .project-tab { font-size: 11px !important; padding: 5px 10px !important; }
+  .project-tab-panel { max-height: 170px !important; }
+  .project-row { padding: 8px 0 !important; gap: 8px !important; }
+  .project-info img { width: 40px !important; height: 40px !important; }
+  .project-info h3, .payment-item h4, .payment-item span { font-size: 12px !important; }
+  .project-info p, .project-stage, .project-progress span,
+  .status, .payment-item, .alert-item, .activity-item {
+    font-size: 11px !important;
+    padding-top: 8px !important;
+    padding-bottom: 8px !important;
+  }
+  .accordion-header { padding: 8px 10px !important; }
+  .accordion-body { padding: 0 10px 2px !important; }
+  .table-wrapper, .table-container, .table-scroll, .table-responsive {
+    max-height: calc(100vh - 200px) !important;
+    overflow-y: auto !important;
+  }
+  .empty-state i, .style-empty i, .dd-empty i, .loading-state i,
+  .delete-icon, .warning-icon { font-size: 28px !important; margin-bottom: 6px !important; }
+
+  /* ---- Customer-facing pages ---- */
+  .main-header { padding: 10px 20px !important; }
+  .projects-section, .boats-section { padding: 10px 20px !important; }
+  .section-header { margin-bottom: 10px !important; }
+  .premium-customizer {
+    padding: 18px !important;
+    margin: 12px auto 20px !important;
+    border-radius: 20px !important;
+  }
+  .boats-grid { gap: 10px !important; }
+  .hero-section { padding: 12px 20px 4px !important; }
+  .hero-card { padding: 18px !important; border-radius: 20px !important; }
+  .hero-profile { gap: 14px !important; }
+  .profile-avatar { width: 64px !important; height: 64px !important; }
+  .dashboard-tag { padding: 5px 10px !important; margin-bottom: 6px !important; }
+  .hero-text h1 { font-size: 30px !important; }
+  .hero-text p { font-size: 13px !important; line-height: 1.5 !important; }
+  .payment-summary { margin-top: 14px !important; gap: 10px !important; }
+  .pay-box { padding: 14px !important; border-radius: 16px !important; }
+
+  .project-card:not(.collapsed) {
+    min-height: 0 !important;
+    padding: 16px !important;
+    gap: 16px !important;
+    grid-template-columns: 260px minmax(0, 1fr) !important;
+    border-radius: 20px !important;
+  }
+  .project-card:not(.collapsed) .project-image-container {
+    height: 190px !important;
+    border-radius: 16px !important;
+  }
+  .project-details {
+    gap: 10px !important;
+    margin-bottom: 12px !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+  .detail-box { padding: 12px !important; border-radius: 14px !important; }
+
+  .flow-title, .boat-preview h1, .left-sidebar h1 { font-size: 24px !important; margin-bottom: 12px !important; }
+  .boat-preview .price { font-size: 24px !important; margin-bottom: 10px !important; }
+  .profile-summary h2, .profile-info h3, .bank-section h3,
+  .payment-right h3, .receipt-header h2, .preview-header h2 { font-size: 18px !important; }
+
+  /* ---- Landing hero (lower sections still scroll by design) ---- */
+  .navbar { padding: 10px 5% !important; }
+  .navbar .logo img { width: 56px !important; height: 56px !important; }
+  .carousel { height: calc(100vh - 76px) !important; }
+  .carousel .content { top: 16% !important; }
+  .carousel .title { font-size: 40px !important; }
+  .carousel .topic { font-size: 44px !important; margin-bottom: 10px !important; }
+  .carousel .des {
+    font-size: 13px !important;
+    line-height: 1.6 !important;
+    margin-bottom: 14px !important;
+    max-width: 560px !important;
+  }
+  .buttons { gap: 10px !important; }
+  .buttons button { height: 42px !important; }
+
+  /* ---- Long panels scroll internally so the page itself does not ---- */
+  .performance-card, .sales-analytics-grid, .sales-table-card,
+  .dd-stats, .dd-reference, .dd-board,
+  .order-container, .payment-left, .payment-right,
+  .profile-page .container > .left-side, .profile-page .container > .right-side,
+  .projects-section, .premium-customizer, .boats-section {
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+  }
+  .performance-card { max-height: 180px !important; }
+  .analytics-grid { max-height: 220px !important; overflow-y: auto !important; }
+  .overview-grid { max-height: 200px !important; overflow-y: auto !important; }
+  .sales-analytics-grid { max-height: 220px !important; }
+  .sales-table-card { max-height: 130px !important; }
+  .overview-grid, .sales-analytics-grid { margin-bottom: 10px !important; }
+  .dd-stats { max-height: 110px !important; }
+  .dd-reference { max-height: 130px !important; }
+  .dd-board { max-height: 160px !important; }
+  .dd-controls { padding: 8px !important; margin-bottom: 8px !important; }
+
+  .boat-page { padding: 10px !important; }
+  .page-header { padding: 6px 20px !important; margin-bottom: 0 !important; }
+  .page-header h1 { font-size: 28px !important; }
+  .boat-page .carousel { overflow: hidden !important; }
+  .boat-card img { height: 180px !important; margin-bottom: 12px !important; }
+  .app-container {
+    height: calc(100vh - 16px) !important;
+    grid-template-columns: 250px minmax(0, 1fr) 260px !important;
+    gap: 10px !important;
+    padding: 8px !important;
+  }
+  .app-container > * { min-height: 0 !important; }
+  .app-container .sidebar { padding: 12px !important; }
+  .left-sidebar h1 { font-size: 24px !important; margin-bottom: 12px !important; }
+
+  .order-page > header { padding: 10px 20px !important; }
+  .order-page > header h1 { font-size: 24px !important; }
+  .order-section { padding: 12px 20px !important; }
+  .order-container { max-height: calc(100vh - 100px) !important; }
+  .payment-container { margin: 10px auto !important; gap: 12px !important; }
+  .payment-left, .payment-right { height: calc(100vh - 30px) !important; }
+  .payment-header { padding: 18px !important; border-radius: 20px !important; }
+  .profile-page { padding: 10px !important; }
+  .profile-page .container {
+    height: calc(100vh - 20px) !important;
+    max-width: 1000px !important;
+  }
+  .profile-page .left-side { padding: 20px 30px !important; }
+  .profile-page .profile-image { width: 90px !important; height: 90px !important; margin-bottom: 12px !important; }
+
+  .hero-section { max-height: 130px !important; overflow-y: auto !important; }
+  .projects-section { max-height: 180px !important; }
+  .boats-section { max-height: 60px !important; }
+  .premium-customizer { max-height: 170px !important; margin: 10px auto !important; }
+
+  /* ---- Modals stay inside the viewport ---- */
+  .modal-content, .modal-box, .view-modal .modal-content {
+    max-height: calc(100vh - 40px) !important;
+    overflow-y: auto !important;
+  }
+}
