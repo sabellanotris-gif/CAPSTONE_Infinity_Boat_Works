@@ -13,6 +13,21 @@ window.handleLogout = async function () {
   await window.requireRole(["admin", "manager"]);
 })();
 
+async function notifyOrderStatus(order, status, reason, extra) {
+    try {
+        const { data: { session } } = await supabase.auth.getSession();
+        const token = session?.access_token;
+        if (!token || !API_BASE) return;
+        await fetch(API_BASE + "/notifications/order-status", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+            body: JSON.stringify(Object.assign({ orderId: order.orderId, status, reason }, extra || {}))
+        });
+    } catch (e) {
+        console.error("Order status notification failed:", e);
+    }
+}
+
 let allApprovals = [];
 let activeFilter = 'all';
 
@@ -384,7 +399,7 @@ function renderPaymentCard(a, idx) {
     const o = a.order || {};
     const boatPrice = parseAmount(o.boatPrice);
     const amountPaid = parseAmount(p.amount);
-    const remaining = parseAmount(o.remainingBalance);
+    const remaining = /reject|cancel/i.test(String(o.status || "")) ? 0 : parseAmount(o.remainingBalance);
     const isFullPayment = (o.paymentMethod || '').toLowerCase() === 'full payment';
     const currentStep = o.paymentStep || 0;
     const totalSteps = isFullPayment ? 1 : 3;
@@ -579,11 +594,13 @@ window.rejectScheduleApproval = async function(idx) {
     if (!reason.trim()) { alert('Please provide a reason.'); return; }
 
     const order = a.data;
+    order.remainingBalance = 0;
     const result = await handleDbError(
         supabase.from('boat_orders').update({
             status: 'Schedule Rejected',
             orderPhase: 'Schedule Rejected',
-            reviewFeedback: reason.trim()
+            reviewFeedback: reason.trim(),
+            remainingBalance: 0
         }).eq('orderId', order.orderId),
         'Reject schedule'
     );
@@ -591,6 +608,7 @@ window.rejectScheduleApproval = async function(idx) {
     if (result?.error) return;
 
     sendEmailNotification({ type: 'status_changed', recipient: order.customerEmail, data: order });
+    await notifyOrderStatus(order, 'Schedule Rejected', reason);
     showToast('Schedule rejected. Customer has been notified.', 'info');
     loadData();
 };
@@ -725,6 +743,9 @@ window.rejectPaymentApproval = async function(idx) {
 
     payment.rejectionReason = trimmedReason;
     sendEmailNotification({ type: 'payment_rejected', recipient: payment.customerEmail || a.order?.customerEmail, data: { ...payment, rejectionReason: trimmedReason } });
+    if (a.order) {
+        await notifyOrderStatus(a.order, 'Rejected', reason, { title: 'Payment Rejected', type: 'rejection' });
+    }
     showToast('Payment rejected. Customer has been notified.', 'info');
     loadData();
 };

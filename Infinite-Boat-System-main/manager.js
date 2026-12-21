@@ -1,4 +1,5 @@
 import { supabase, handleDbError } from "./supabase.js";
+import { initStaffNotifications } from "./notifications.js";
 
 window.handleLogout = async function () {
   await supabase.auth.signOut();
@@ -13,6 +14,7 @@ window.handleLogout = async function () {
 
   sessionStorage.setItem("role", auth.profile.role);
   document.getElementById("managerName").textContent = auth.profile.name || "Project Manager";
+  initStaffNotifications();
 
   // Fill the avatar + profile dropdown with the live identity
   const prettyName = (auth.profile.name || auth.profile.email || "Manager")
@@ -64,9 +66,22 @@ window.handleLogout = async function () {
   const inProgress = orders.filter(o => o.status === "In Progress" || (o.progress > 0 && o.progress < 100 && o.status !== "Cancelled" && o.status !== "Rejected")).length;
   const pending = orders.filter(o => o.status === "Pending" || o.status === "Under Review" || o.status === "Pending Signing" || o.status === "Revision Required").length;
 
-  document.getElementById("statActive").textContent = inProgress;
-  document.getElementById("statCompleted").textContent = completed;
-  document.getElementById("statPending").textContent = pending;
+  const totalForCircles = Math.max(1, orders.length);
+  function setCircle(selector, count, color) {
+    const el = document.querySelector(selector);
+    if (!el) return;
+    el.textContent = count;
+    el.classList.toggle("is-empty", count === 0);
+    if (count === 0) {
+      el.style.background = "";
+      return;
+    }
+    const pct = Math.min(100, Math.round((count / totalForCircles) * 100));
+    el.style.background = `conic-gradient(${color} 0% ${pct}%, #E3EDF9 ${pct}% 100%)`;
+  }
+  setCircle(".orders-circle", inProgress, "#102A56");
+  setCircle(".completed-circle", completed, "#2E9E7B");
+  setCircle(".pending-circle", pending, "#E49A32");
 
   renderManagerProjects(orders);
 })();

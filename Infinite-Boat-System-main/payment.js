@@ -919,6 +919,7 @@ document.getElementById("proceedPaymentBtn")?.addEventListener("click", async ()
           status: "Cancelled",
           orderPhase: "Cancelled",
           progress: 0,
+          remainingBalance: 0,
           cancelPaidAt: cancelNow,
           cancelApprovedAt: cancelNow
         })

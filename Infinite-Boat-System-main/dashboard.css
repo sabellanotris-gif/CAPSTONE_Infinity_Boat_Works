@@ -484,6 +484,10 @@ body.minimal-mode .analytics-card p {
   justify-content: center;
 }
 
+.circle.is-empty {
+  background: #E3EDF9 !important;
+}
+
 .circle::before {
   content: '';
   position: absolute;

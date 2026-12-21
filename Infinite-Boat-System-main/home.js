@@ -253,6 +253,13 @@ async function saveOrders() {
   }
 }
 
+function isClosedOrderStatus(order) {
+  if (!order) return false;
+  const status = String(order.status || "");
+  return /reject|cancel/i.test(status) || status === "Completed" ||
+    String(order.reviewStatus || "").toLowerCase() === "rejected";
+}
+
 window.handleLogout = async function () {
   await supabase.auth.signOut();
   localStorage.clear();
@@ -761,9 +768,14 @@ window.addEventListener("DOMContentLoaded", async () => {
             cacheAmountPaid(order.orderId, orderPaid);
 
             const buildStage = getBuildStage(progress, order.status, order);
-            const orderRemaining = order.remainingBalance != null
+            // Rejected/cancelled orders never owe anything, even if stale
+            // data still carries a remaining balance.
+            const orderIsClosed = /reject|cancel/i.test(String(order.status || "")) ||
+                String(order.reviewStatus || "").toLowerCase() === "rejected";
+            let orderRemaining = order.remainingBalance != null
                 ? Math.max(0, Number(order.remainingBalance) || 0)
                 : Math.max(0, orderPrice - orderPaid);
+            if (orderIsClosed) orderRemaining = 0;
 
             const isFullyPaid = orderRemaining <= 0 && orderPrice > 0;
             const hidePayBtn = isFullyPaid;
@@ -822,7 +834,7 @@ window.addEventListener("DOMContentLoaded", async () => {
                     <div style="background:#f8fafc;border-radius:14px;padding:12px;margin-bottom:14px;border:1px solid #e2e8f0;">
                         <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
                             <span style="font-size:12px;color:#64748b;font-weight:600;">PAYMENT BREAKDOWN</span>
-                            <span style="font-size:12px;color:#2563eb;">${isFullyPaid ? 'Fully Paid' : 'Remaining: ₱' + orderRemaining.toLocaleString()}</span>
+                            <span style="font-size:12px;color:#2563eb;">${orderIsClosed ? 'Order closed' : (isFullyPaid ? 'Fully Paid' : 'Remaining: ₱' + orderRemaining.toLocaleString())}</span>
                         </div>
                         ${getPaymentPhases(order).map((phase, pi) => {
                             const phaseAmount = Math.round(orderPrice * phase.percentage / 100);
@@ -2287,7 +2299,7 @@ window.addEventListener("DOMContentLoaded", async () => {
                 <div class="specs-grid resp-grid resp-grid--3">
                     <div class="spec-item"><span>Total Price</span><strong>₱${price.toLocaleString()}</strong></div>
                     <div class="spec-item"><span>Amount Paid</span><strong style="color:#16a34a;">₱${paid.toLocaleString()}</strong></div>
-                    <div class="spec-item"><span>Remaining Balance</span><strong style="color:#ea580c;">₱${Math.max(0, price - paid).toLocaleString()}</strong></div>
+                    <div class="spec-item"><span>Remaining Balance</span><strong style="color:#ea580c;">₱${isClosedOrderStatus(order) ? 0 : Math.max(0, price - paid).toLocaleString()}</strong></div>
                 </div>
                 ${order.paymentMethod !== "Full Payment" ? `
                 <div style="margin-top:10px;padding:12px;background:#f8fafc;border-radius:10px;border:1px solid #e2e8f0;">
@@ -2907,6 +2919,7 @@ window.addEventListener("DOMContentLoaded", async () => {
                         status: "Cancelled",
                         orderPhase: "Cancelled",
                         progress: 0,
+                        remainingBalance: 0,
                         cancelReason: reason,
                         cancelSignature: signature,
                         cancelFee: 0,

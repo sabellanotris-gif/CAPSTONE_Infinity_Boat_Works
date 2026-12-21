@@ -1,5 +1,6 @@
 import { supabase, handleDbError, sendEmailNotification, API_BASE, ensureSession } from "./supabase.js";
 import { getBoatBom } from "./boatData.js";
+import { displayBalance } from "./finance.js";
 
 window.handleLogout = async function () {
   await supabase.auth.signOut();
@@ -14,6 +15,21 @@ window.handleLogout = async function () {
   if (!auth) return;
   window.currentRole = auth.profile.role;
 })();
+
+async function notifyOrderStatus(order, status, reason, extra) {
+    try {
+        const { data: { session } } = await supabase.auth.getSession();
+        const token = session?.access_token;
+        if (!token || !API_BASE) return;
+        await fetch(API_BASE + "/notifications/order-status", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+            body: JSON.stringify(Object.assign({ orderId: order.orderId, status, reason }, extra || {}))
+        });
+    } catch (e) {
+        console.error("Order status notification failed:", e);
+    }
+}
 
 function safeNum(val) {
   if (val == null) return 0;
@@ -183,7 +199,12 @@ function renderOrders(filter) {
 
     let displayOrders = orders;
     if (filter && filter !== 'All') {
-        displayOrders = orders.filter(o => o.status === filter);
+        if (filter === 'Rejected') {
+            // Rejected boats can end up with either status, or a rejected review status.
+            displayOrders = orders.filter(o => o.status === 'Rejected' || o.status === 'Schedule Rejected' || String(o.reviewStatus || '').toLowerCase() === 'rejected');
+        } else {
+            displayOrders = orders.filter(o => o.status === filter);
+        }
     }
 
     ordersGrid.innerHTML = '';
@@ -226,7 +247,7 @@ function renderOrders(filter) {
                     <div><h4>Price</h4><p>₱${safeNum(order.boatPrice).toLocaleString()}</p></div>
                     <div><h4>Payment</h4><p>${safePayment}</p></div>
                     <div><h4>Build Time</h4><p>${safeBuildTime}</p></div>
-                    <div><h4>Remaining</h4><p>₱${safeNum(order.remainingBalance).toLocaleString()}</p></div>
+                    <div><h4>Remaining</h4><p>₱${safeNum(displayBalance(order)).toLocaleString()}</p></div>
                 </div>
                 <div class="progress-area">
                     <div class="progress-top"><span>Progress</span><span>${safeProgress}%</span></div>
@@ -500,13 +521,15 @@ async function approveCancellation(index) {
     order.status = 'Cancelled';
     order.orderPhase = 'Cancelled';
     order.progress = 0;
+    order.remainingBalance = 0;
     order.cancelApprovedAt = new Date().toISOString();
     const result = await handleDbError(
-        supabase.from("boat_orders").update({ status: "Cancelled", orderPhase: "Cancelled", progress: 0, cancelApprovedAt: new Date().toISOString() }).eq("orderId", order.orderId),
+        supabase.from("boat_orders").update({ status: "Cancelled", orderPhase: "Cancelled", progress: 0, remainingBalance: 0, cancelApprovedAt: new Date().toISOString() }).eq("orderId", order.orderId),
         "Approve cancellation"
     );
     if (result?.error) { order.status = oldStatus; order.orderPhase = oldStatus; return; }
     sendEmailNotification({ type: "status_changed", recipient: order.customerEmail, data: order });
+    await notifyOrderStatus(order, 'Cancelled');
     showToast('Cancellation approved. Order has been cancelled.', 'success');
     renderOrders(getActiveFilter());
 }
@@ -605,12 +628,14 @@ async function rejectSchedule(index) {
     order.status = 'Schedule Rejected';
     order.orderPhase = 'Schedule Rejected';
     order.reviewFeedback = reason.trim();
+    order.remainingBalance = 0;
     const result = await handleDbError(
-        supabase.from("boat_orders").update({ status: "Schedule Rejected", orderPhase: "Schedule Rejected", reviewFeedback: reason.trim() }).eq("orderId", order.orderId),
+        supabase.from("boat_orders").update({ status: "Schedule Rejected", orderPhase: "Schedule Rejected", reviewFeedback: reason.trim(), remainingBalance: 0 }).eq("orderId", order.orderId),
         "Reject schedule"
     );
     if (result?.error) { order.status = oldStatus; return; }
     sendEmailNotification({ type: "status_changed", recipient: order.customerEmail, data: order });
+    await notifyOrderStatus(order, 'Schedule Rejected', reason);
     alert('Schedule rejected. Customer will be notified with the reason.');
     renderOrders(getActiveFilter());
 }
@@ -659,7 +684,7 @@ function viewOrder(index) {
     const modal = document.getElementById('viewModal');
     const body = document.getElementById('modalBody');
     const price = '₱' + safeNum(order.boatPrice || 0).toLocaleString();
-    const remaining = '₱' + safeNum(order.remainingBalance || 0).toLocaleString();
+    const remaining = '₱' + safeNum(displayBalance(order)).toLocaleString();
 
     let html = `
     <div class="view-grid">

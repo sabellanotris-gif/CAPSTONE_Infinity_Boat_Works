@@ -171,6 +171,22 @@ async function loadAllData() {
     try { renderProjectsByPhase(); } catch (e) { console.error("renderProjectsByPhase:", e); }
 }
 
+function isBillableOrder(o) {
+    if (!o) return false;
+    const status = String(o.status || "");
+    if (String(o.reviewStatus || "").toLowerCase() === "rejected") return false;
+    return status === "Approved" || status === "In Progress" || status === "Completed";
+}
+
+// Rejected/cancelled orders never owe anything, even if stale data still
+// carries a remaining balance.
+function displayBalance(order) {
+    if (!order) return 0;
+    const status = String(order.status || "");
+    if (/reject|cancel/i.test(status) || String(order.reviewStatus || "").toLowerCase() === "rejected") return 0;
+    return Math.max(0, cleanPrice(order?.remainingBalance));
+}
+
 /* =============================================
    ANALYTICS CARDS
    ============================================= */
@@ -179,7 +195,7 @@ function loadDashboardData() {
     const activeOrders = allOrders.filter(o => o.status !== "Completed" && o.status !== "Cancelled" && o.status !== "Rejected").length;
     const completedOrders = allOrders.filter(o => o.status === 'Completed').length;
     const pendingPayments = allPayments.filter(p => p.status === 'Pending').length;
-    const totalRevenue = allOrders.reduce((sum, o) => sum + cleanPrice(o.boatPrice || o.price), 0);
+    const totalRevenue = allOrders.filter(isBillableOrder).reduce((sum, o) => sum + cleanPrice(o.boatPrice || o.price), 0);
 
     const revenueEl = document.querySelector('.revenue-circle h2');
     const ordersEl = document.querySelector('.orders-circle h2');
@@ -205,7 +221,8 @@ function loadDashboardData() {
     const pendingCircle = document.querySelector('.pending-circle');
     const completedCircle = document.querySelector('.completed-circle');
 
-    const collectedAmt = allPayments.filter(p => p.status === 'Approved').reduce((s, p) => s + cleanPrice(p.amountPaid ?? p.amount ?? 0), 0);
+    const billableIdSet = new Set(allOrders.filter(isBillableOrder).map(o => String(o.orderId || "")).filter(Boolean));
+    const collectedAmt = allPayments.filter(p => p.status === 'Approved' && (!p.orderId || billableIdSet.has(String(p.orderId)))).reduce((s, p) => s + cleanPrice(p.amountPaid ?? p.amount ?? 0), 0);
     const revPct = totalRevenue > 0 ? Math.min(100, Math.round((collectedAmt / totalRevenue) * 100)) : 0;
     const ordPct = allOrders.length > 0 ? Math.min(100, Math.round((activeOrders / allOrders.length) * 100)) : 0;
     const penPct = allPayments.length > 0 ? Math.min(100, Math.round((pendingPayments / allPayments.length) * 100)) : 0;
@@ -331,7 +348,7 @@ window.showOrderInfo = function (orderId) {
     const history = order.paymentHistory || [];
     const progress = order.progress || 0;
     const totalPrice = cleanPrice(order.boatPrice);
-    const paid = totalPrice - cleanPrice(order.remainingBalance);
+    const paid = totalPrice - displayBalance(order);
     const statusClass = getStatusClass(order.status);
 
     let historyHtml = '';
@@ -366,7 +383,7 @@ window.showOrderInfo = function (orderId) {
             <div class="field"><label>Payment Method</label><span>${order.paymentMethod || 'N/A'}</span></div>
             <div class="field"><label>Boat Price</label><span>₱${totalPrice.toLocaleString()}</span></div>
             <div class="field"><label>Downpayment</label><span>${order.downpayment || 'N/A'}</span></div>
-            <div class="field"><label>Remaining Balance</label><span>₱${cleanPrice(order.remainingBalance).toLocaleString()}</span></div>
+            <div class="field"><label>Remaining Balance</label><span>₱${displayBalance(order).toLocaleString()}</span></div>
             <div class="field"><label>Build Time</label><span>${order.buildTime || 'N/A'}</span></div>
             <div class="field"><label>Order Phase</label><span>${order.orderPhase || 'N/A'}</span></div>
             <div class="field"><label>Order Date</label><span>${order.createdAt ? new Date(order.createdAt).toLocaleDateString() : 'N/A'}</span></div>
@@ -706,8 +723,8 @@ function renderDonutCharts() {
     const container = document.getElementById('donutChartsContainer');
     if (!container) return;
 
-    const totalRevenue = allOrders.reduce((s, o) => s + cleanPrice(o.boatPrice || o.price), 0);
-    const collected = allPayments.filter(p => p.status === 'Approved').reduce((s, p) => s + cleanPrice(p.amountPaid ?? p.amount ?? 0), 0);
+    const totalRevenue = allOrders.filter(isBillableOrder).reduce((s, o) => s + cleanPrice(o.boatPrice || o.price), 0);
+    const collected = allPayments.filter(p => p.status === 'Approved' && (!p.orderId || allOrders.some(o => o.orderId && String(o.orderId) === String(p.orderId)))).reduce((s, p) => s + cleanPrice(p.amountPaid ?? p.amount ?? 0), 0);
     const remaining = Math.max(0, totalRevenue - collected);
     const revPct = totalRevenue > 0 ? Math.round((collected / totalRevenue) * 100) : 0;
 
@@ -769,192 +786,11 @@ document.querySelector('.quick-actions button:nth-child(3)')?.addEventListener('
 document.querySelector('.card-header button')?.addEventListener('click', () => window.location.href = 'dashorder.html');
 
 /* =============================================
-   ADMIN NOTIFICATION SYSTEM
+   STAFF NOTIFICATIONS (shared notifications.js)
    ============================================= */
 
-function safeName(val) {
-    return (val && val !== "undefined" && val.trim()) ? val.trim() : "Unknown";
-}
-
-function safeBoat(val) {
-    return (val && val !== "undefined" && val.trim()) ? val.trim() : "A Boat";
-}
-
-function generateAdminNotifications() {
-    const notes = [];
-    const chk = JSON.parse(localStorage.getItem("adminNotifCheckpoint") || "{}");
-    const orders = allOrders.length > 0 ? allOrders : JSON.parse(localStorage.getItem("boatOrders") || "[]");
-
-    orders.forEach(o => {
-        const id = o.orderId || o.boatName + (o.createdAt || "");
-        const prev = chk[id];
-
-        function makeNote(label) {
-            return { msg: `${safeBoat(o.boatName)}: ${label}`, time: new Date().toISOString(), link: "dashorder.html" };
-        }
-
-        if (!prev) {
-            chk[id] = { status: o.status, progress: o.progress };
-            if (o.status === "Pending Signing") {
-                notes.push({ msg: `New order: ${safeBoat(o.boatName)} from ${safeName(o.customerName)}`, time: new Date().toISOString(), link: "dashorder.html" });
-            } else if (o.status === "Under Review") {
-                notes.push({ msg: `Custom design submitted by ${safeName(o.customerName)}`, time: new Date().toISOString(), link: "dashorder.html" });
-            }
-            return;
-        }
-
-        if (prev.status !== o.status) {
-            if (o.status === "Cancellation Requested") {
-                notes.push({ msg: `Cancellation requested by ${safeName(o.customerName)} for ${safeBoat(o.boatName)}`, time: new Date().toISOString(), link: "dashorder.html" });
-            } else if (o.status === "Cancelled") {
-                notes.push(makeNote("Cancellation approved"));
-            } else if (o.status === "Approved" && (prev.status === "Pending Signing" || prev.status === "Pending" || prev.status === "Under Review")) {
-                notes.push(makeNote("Order approved"));
-            } else if (o.status === "Rejected") {
-                notes.push(makeNote("Order rejected"));
-            } else if (o.status === "Revision Required") {
-                notes.push(makeNote("Revision requested"));
-            } else if (o.status === "Completed") {
-                notes.push(makeNote("Order completed!"));
-            } else if (o.status === "Pending Signing" && prev.status === "Under Review") {
-                notes.push(makeNote("Custom design finalized, awaiting contract"));
-            } else {
-                notes.push(makeNote(`Status changed to "${o.status}"`));
-            }
-            chk[id] = { status: o.status, progress: o.progress };
-        } else if (prev.progress !== o.progress) {
-            notes.push(makeNote(`Progress updated to ${o.progress}%`));
-            chk[id] = { status: o.status, progress: o.progress };
-        }
-    });
-
-    const payments = allPayments.length > 0 ? allPayments : JSON.parse(localStorage.getItem("dashboardPayments") || "[]");
-    const payChk = JSON.parse(localStorage.getItem("adminPayNotifCheckpoint") || "{}");
-    payments.forEach(p => {
-        const id = p.id || p.orderId || p.boatName + (p.date || "");
-        const prev = payChk[id];
-        if (!prev) {
-            payChk[id] = p.status;
-            if (p.status === "Pending") {
-                notes.push({ msg: `Payment pending: ${safeBoat(p.boatName)} — ₱${Number(p.amount || p.amountPaid || 0).toLocaleString()}`, time: new Date().toISOString(), link: "dashpayment.html" });
-            }
-            return;
-        }
-        if (prev !== p.status) {
-            const label = p.status === "Approved" ? "Payment approved" : p.status === "Rejected" ? "Payment rejected" : `Payment ${p.status}`;
-            notes.push({ msg: `${safeBoat(p.boatName)}: ${label}`, time: new Date().toISOString(), link: "dashpayment.html" });
-            payChk[id] = p.status;
-        }
-    });
-    localStorage.setItem("adminPayNotifCheckpoint", JSON.stringify(payChk));
-
-    localStorage.setItem("adminNotifCheckpoint", JSON.stringify(chk));
-
-    const existing = JSON.parse(localStorage.getItem("adminNotifications") || "[]");
-    const merged = [...notes, ...existing].slice(0, 20);
-    localStorage.setItem("adminNotifications", JSON.stringify(merged));
-    return merged;
-}
-
-function notificationLink(n) {
-    if (n.type === "delivery_confirm" || n.type === "delivery_status") return "delivery.html";
-    if (n.orderId) return "dashprogress.html";
-    return "";
-}
-
-async function loadStaffNotifications() {
-    try {
-        const { data: { session } } = await supabase.auth.getSession();
-        const token = session?.access_token;
-        if (!token || !API_BASE) return [];
-        const res = await fetch(API_BASE + "/notifications", {
-            headers: { Authorization: "Bearer " + token }
-        });
-        const body = await res.json().catch(() => []);
-        if (!res.ok) throw new Error(body.error || ("HTTP " + res.status));
-        return (Array.isArray(body) ? body : []).map(n => ({
-            id: n.id,
-            msg: `${n.title || "Notification"} — ${n.message || ""}`,
-            time: n.createdAt || n.created_at || new Date().toISOString(),
-            link: notificationLink(n)
-        }));
-    } catch (e) {
-        console.error("Failed to load staff notifications:", e);
-        return [];
-    }
-}
-
-function renderAdminNotifications(notes) {
-    const badge = document.getElementById("adminNotifBadge");
-    const list = document.getElementById("adminNotifList");
-    if (!badge || !list) return;
-
-    const lastViewed = parseInt(localStorage.getItem("adminNotifLastViewed") || "0");
-    const unreadCount = notes.filter(n => new Date(n.time).getTime() > lastViewed).length;
-
-    if (notes.length === 0) {
-        badge.style.display = "none";
-        list.innerHTML = '<div class="notif-empty">No notifications</div>';
-        return;
-    }
-
-    if (unreadCount > 0) {
-        badge.style.display = "inline";
-        badge.textContent = unreadCount;
-    } else {
-        badge.style.display = "none";
-    }
-
-    list.innerHTML = notes.map(n => `
-        <div class="notif-item" data-link="${n.link || ""}">
-            <div class="notif-dot"></div>
-            <div class="notif-content">
-                <p>${n.msg}</p>
-                <span>${new Date(n.time).toLocaleDateString()}</span>
-            </div>
-        </div>
-    `).join("");
-
-    list.querySelectorAll(".notif-item").forEach(item => {
-        item.addEventListener("click", () => {
-            document.getElementById("adminNotifDropdown")?.classList.remove("show");
-            const link = item.dataset.link;
-            if (link) window.location.href = link;
-        });
-    });
-}
-
-(async () => {
-    const localNotes = generateAdminNotifications();
-    const dbNotes = await loadStaffNotifications();
-    const seen = new Set();
-    const merged = [...dbNotes, ...localNotes].filter(n => {
-        const key = n.id || (n.msg + "|" + n.time);
-        if (seen.has(key)) return false;
-        seen.add(key);
-        return true;
-    }).slice(0, 20);
-    renderAdminNotifications(merged);
-})();
-
-const adminBell = document.getElementById("adminNotifBell");
-const adminDropdown = document.getElementById("adminNotifDropdown");
-if (adminBell && adminDropdown) {
-    adminBell.addEventListener("click", (e) => {
-        e.preventDefault();
-        localStorage.setItem("adminNotifLastViewed", Date.now());
-        const badge = document.getElementById("adminNotifBadge");
-        if (badge) badge.style.display = "none";
-        adminDropdown.classList.toggle("show");
-        // Close the profile dropdown when the bell opens.
-        document.getElementById("adminProfileDropdown")?.classList.remove("show");
-    });
-    document.addEventListener("click", (e) => {
-        if (!adminBell.contains(e.target) && !adminDropdown.contains(e.target)) {
-            adminDropdown.classList.remove("show");
-        }
-    });
-}
+// The admin bell, dropdown, DB loading and mark-as-read behaviour now live in
+// notifications.js so the project manager sees the exact same history.
 
 // Profile dropdown (avatar button)
 const profileBtn = document.getElementById("adminProfileBtn");
@@ -966,8 +802,7 @@ if (profileBtn && profileDropdown) {
         const opening = !profileDropdown.classList.contains("show");
         profileDropdown.classList.toggle("show");
         profileBtn.setAttribute("aria-expanded", opening ? "true" : "false");
-        // Close the notification dropdown when the profile menu opens.
-        if (opening) adminDropdown?.classList.remove("show");
+        // The shared notification module closes its dropdown independently.
     });
     document.addEventListener("click", (e) => {
         if (!profileBtn.contains(e.target) && !profileDropdown.contains(e.target)) {
@@ -985,14 +820,6 @@ if (profileBtn && profileDropdown) {
         if (typeof window.handleLogout === "function") window.handleLogout();
     });
 }
-
-document.getElementById("adminMarkAllRead")?.addEventListener("click", () => {
-    localStorage.removeItem("adminNotifications");
-    renderAdminNotifications([]);
-    const badge = document.getElementById("adminNotifBadge");
-    if (badge) { badge.style.display = "none"; badge.textContent = "0"; }
-    document.getElementById("adminNotifDropdown")?.classList.remove("show");
-});
 
 /* =============================================
    PROJECT ALERTS

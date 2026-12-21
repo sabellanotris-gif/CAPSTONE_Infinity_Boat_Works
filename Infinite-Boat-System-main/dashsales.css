@@ -298,6 +298,8 @@ img
 {
     background:#ffffff;
 
+    overflow:hidden;
+
     border-radius:30px;
 
     padding:28px;
@@ -348,14 +350,25 @@ img
     margin-bottom:10px;
 }
 
+.overview-card > div
+{
+    min-width:0;
+}
+
 .overview-card h2
 {
-    font-size:36px;
+    font-size:clamp(24px, 2.4vw, 36px);
     font-weight:800;
 
     color:#102A56;
 
     margin-bottom:8px;
+
+    min-width:0;
+
+    overflow-wrap:anywhere;
+
+    word-break:break-word;
 }
 
 .overview-card span
@@ -491,10 +504,16 @@ img
 
 .circle-inner h1
 {
-    font-size:52px;
+    font-size:clamp(28px, 4vw, 52px);
     font-weight:800;
 
     color:#102A56;
+
+    min-width:0;
+
+    overflow-wrap:anywhere;
+
+    word-break:break-word;
 }
 
 .circle-inner span

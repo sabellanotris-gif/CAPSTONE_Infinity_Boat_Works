@@ -92,6 +92,48 @@ if (hasValidServiceRole) {
 
 const adminDb = supabaseServiceRole || supabase;
 
+// Shared notification helpers. All staff (admin + project manager) receive the
+// same in-app history, and customer notifications are written with the
+// service-role client so RLS cannot block them.
+async function notifyStaff({ title, message, type = "general", orderId }) {
+  try {
+    const { data: staff } = await adminDb
+      .from("profiles")
+      .select("id")
+      .in("role", ["admin", "manager"]);
+    const staffList = Array.isArray(staff) ? staff : [];
+    if (!staffList.length) return 0;
+    const { error } = await adminDb.from("notifications").insert(
+      staffList.map(p => ({ userId: p.id, title, message, type, orderId }))
+    );
+    if (error) {
+      console.error("[NOTIFY] Staff insert failed:", error.message);
+      return 0;
+    }
+    return staffList.length;
+  } catch (err) {
+    console.error("[NOTIFY] Staff notification failed:", err.message);
+    return 0;
+  }
+}
+
+async function notifyUser(userId, { title, message, type = "general", orderId }) {
+  if (!userId) return false;
+  try {
+    const { error } = await adminDb.from("notifications").insert({
+      userId, title, message, type, orderId
+    });
+    if (error) {
+      console.error("[NOTIFY] User insert failed:", error.message);
+      return false;
+    }
+    return true;
+  } catch (err) {
+    console.error("[NOTIFY] User notification failed:", err.message);
+    return false;
+  }
+}
+
 // Supabase reports an existing account with message
 // "A user with this email address has already been registered" (and varies
 // across API versions), so match defensively instead of only "already registered".
@@ -755,7 +797,21 @@ app.get("/api/notifications", authenticate, async (req, res) => {
       .limit(50);
 
     if (error) return res.status(500).json({ error: error.message });
-    res.json(data);
+
+    // Notification history must not outlive the order it refers to. Filter out
+    // rows whose orderId no longer exists in boat_orders (defensive cleanup for
+    // notifications created before the delete route started cascading).
+    const rows = Array.isArray(data) ? data : [];
+    const orderIds = [...new Set(rows.map(n => n.orderId).filter(Boolean))];
+    let existingIds = new Set();
+    if (orderIds.length) {
+      const { data: liveOrders } = await adminDb
+        .from("boat_orders")
+        .select("orderId")
+        .in("orderId", orderIds);
+      existingIds = new Set((liveOrders || []).map(o => o.orderId));
+    }
+    res.json(rows.filter(n => !n.orderId || existingIds.has(n.orderId)));
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -807,6 +863,55 @@ app.post("/api/notifications", authenticate, requireAdmin, async (req, res) => {
 
     if (error) return res.status(500).json({ error: error.message });
     res.status(201).json(data[0]);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Staff rejects an order/schedule/payment: write a real in-app notification for
+// the customer so it is visible in the bell even after a page reload.
+app.post("/api/notifications/order-status", authenticate, requireAdminOrManager, async (req, res) => {
+  try {
+    const { orderId, status, reason } = req.body || {};
+    if (!orderId || !status) {
+      return res.status(400).json({ error: "Missing orderId or status" });
+    }
+    const { data: order, error } = await adminDb
+      .from("boat_orders")
+      .select("orderId, userId, boatName, customerEmail")
+      .eq("orderId", orderId)
+      .maybeSingle();
+    if (error) return res.status(500).json({ error: error.message });
+    if (!order) return res.status(404).json({ error: "Order not found" });
+
+    const boat = order.boatName || "your boat";
+    const detail = String(reason || "").trim();
+    let title = "Order Status Update";
+    let message = `The status of ${boat} (${orderId}) is now ${status}.`;
+    let type = "status";
+    if (/reject/i.test(status)) {
+      title = /payment/i.test(status) ? "Payment Rejected" : "Order Rejected";
+      message = `Your ${/payment/i.test(status) ? "payment for " : ""}${boat} (${orderId}) was rejected${detail ? `: ${detail}` : "."}`;
+      type = "rejection";
+    } else if (/cancel/i.test(status)) {
+      title = "Order Cancelled";
+      message = `Your order for ${boat} (${orderId}) has been cancelled${detail ? `: ${detail}` : "."}`;
+      type = "cancellation";
+    }
+    if (req.body && req.body.title) title = String(req.body.title);
+    if (req.body && req.body.type) type = String(req.body.type);
+
+    let targetUserId = order.userId;
+    if (!targetUserId && order.customerEmail) {
+      const { data: customer } = await adminDb
+        .from("profiles")
+        .select("id")
+        .eq("email", order.customerEmail)
+        .maybeSingle();
+      targetUserId = customer?.id || null;
+    }
+    const inserted = targetUserId ? await notifyUser(targetUserId, { title, message, type, orderId }) : false;
+    res.json({ success: inserted, title, message });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -920,23 +1025,13 @@ app.put("/api/worker/update-task/:id", authenticate, async (req, res) => {
         .eq("orderId", assignment.orderId)
         .maybeSingle();
 
-      const { data: admins } = await adminDb
-        .from("profiles")
-        .select("id")
-        .eq("role", "admin");
-
-      const adminIds = (admins || []).map(a => a.id);
       const boatName = order?.boatName || assignment.orderId;
-      if (adminIds.length > 0) {
-        const notifications = adminIds.map(uid => ({
-          userId: uid,
-          title: "Phase Completed — Pending Approval",
-          message: `Worker ${assignment.name} has completed the ${assignment.phase} phase for ${boatName}. Please review and approve it.`,
-          type: "task_update",
-          orderId: assignment.orderId,
-        }));
-        await adminDb.from("notifications").insert(notifications);
-      }
+      await notifyStaff({
+        title: "Phase Completed — Pending Approval",
+        message: `Worker ${assignment.name} has completed the ${assignment.phase} phase for ${boatName}. Please review and approve it.`,
+        type: "task_update",
+        orderId: assignment.orderId,
+      });
     }
 
     res.json(data[0]);
@@ -1210,6 +1305,11 @@ app.delete("/api/orders/:orderId", authenticate, requireAdmin, async (req, res) 
       .eq("orderId", req.params.orderId);
 
     if (error) return res.status(500).json({ error: error.message });
+
+    // Remove the notification history tied to this order in every staff/customer
+    // bell; otherwise deleted projects keep appearing in the dropdown.
+    await adminDb.from("notifications").delete().eq("orderId", req.params.orderId);
+
     res.json({ success: true });
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -1259,7 +1359,7 @@ app.post("/api/orders/:orderId/payment-reminder", authenticate, requireAdminOrMa
       .maybeSingle();
     if (error) return res.status(500).json({ error: error.message });
     if (!order) return res.status(404).json({ error: "Order not found" });
-    if (order.status === "Completed" || order.status === "Cancelled") {
+    if (/cancel|reject/i.test(order.status || "") || order.status === "Completed" || String(order.reviewStatus || "").toLowerCase() === "rejected") {
       return res.status(400).json({ error: "This order is no longer active" });
     }
 
@@ -1470,23 +1570,12 @@ app.put("/api/orders/:orderId/delivery", authenticate, requireAdminOrManager, as
 
     // Notify admin + manager on In Transit / Delivered status transition
     if (jumpedStatus && (newInfo.deliveryStatus === "In Transit" || newInfo.deliveryStatus === "Delivered")) {
-      try {
-        const { data: staff } = await adminDb.from("profiles").select("id").in("role", ["admin", "manager"]);
-        const staffList = Array.isArray(staff) ? staff : [];
-        if (staffList.length) {
-          const notifs = staffList.map(p => ({
-            userId: p.id,
-            title: `${newInfo.deliveryStatus}: ${orderId}`,
-            message: `${actorName} marked the ${existing.boatName || "boat"} (${orderId}) as ${newInfo.deliveryStatus}.`,
-            type: "delivery_status",
-            orderId,
-          }));
-          const { error: notifErr } = await adminDb.from("notifications").insert(notifs);
-          if (notifErr) console.error("[DELIVERY] Notification insert failed:", notifErr.message);
-        }
-      } catch (e) {
-        console.error("[DELIVERY] Notify failed:", e);
-      }
+      await notifyStaff({
+        title: `${newInfo.deliveryStatus}: ${orderId}`,
+        message: `${actorName} marked the ${existing.boatName || "boat"} (${orderId}) as ${newInfo.deliveryStatus}.`,
+        type: "delivery_status",
+        orderId,
+      });
     }
 
     // Send delay notification email if delay detected and not yet notified
@@ -1619,23 +1708,12 @@ app.post("/api/orders/:orderId/customer-confirm", authenticate, async (req, res)
     if (error) return res.status(500).json({ error: error.message });
 
     // Notify admin + manager(s); best-effort, never blocks the customer.
-    try {
-      const { data: staff } = await adminDb.from("profiles").select("id").in("role", ["admin", "manager"]);
-      const staffList = Array.isArray(staff) ? staff : [];
-      if (staffList.length) {
-        const notifs = staffList.map(p => ({
-          userId: p.id,
-          title: "Customer confirmed delivery details",
-          message: `${name} confirmed delivery for ${orderId} (${existing.boatName || "boat"}). Location: ${location}. Contact: ${contact}.${date ? ` Preferred: ${date}${time ? ` at ${time}` : ""}.` : ""}`,
-          type: "delivery_confirm",
-          orderId,
-        }));
-        const { error: notifErr } = await adminDb.from("notifications").insert(notifs);
-        if (notifErr) console.error("[CUSTOMER-CONFIRM] Notification insert failed:", notifErr.message);
-      }
-    } catch (e) {
-      console.error("[CUSTOMER-CONFIRM] Notify failed:", e);
-    }
+    await notifyStaff({
+      title: "Customer confirmed delivery details",
+      message: `${name} confirmed delivery for ${orderId} (${existing.boatName || "boat"}). Location: ${location}. Contact: ${contact}.${date ? ` Preferred: ${date}${time ? ` at ${time}` : ""}.` : ""}`,
+      type: "delivery_confirm",
+      orderId,
+    });
     try {
       Promise.resolve(sendEmail({
         to: ADMIN_EMAIL,

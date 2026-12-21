@@ -1,4 +1,5 @@
 import { supabase, handleDbError } from "./supabase.js";
+import { billableOrders } from "./finance.js";
 
 window.handleLogout = async function () {
   await supabase.auth.signOut();
@@ -35,7 +36,7 @@ async function loadAnalytics() {
   const conversionEl = document.querySelector('.stat-card:nth-child(3) h2');
   const revenueGrowthEl = document.querySelector('.stat-card:nth-child(4) h2');
 
-  const totalValue = orders.reduce((s, o) => s + (parseInt(String(o.boatPrice || '0').replace(/[^0-9]/g, '')) || 0), 0);
+  const totalValue = billableOrders(orders).reduce((s, o) => s + (parseInt(String(o.boatPrice || '0').replace(/[^0-9]/g, '')) || 0), 0);
   const thisMonth = orders.filter(o => o.createdAt && new Date(o.createdAt).getMonth() === new Date().getMonth() && new Date(o.createdAt).getFullYear() === new Date().getFullYear());
 
   if (visitorsEl) visitorsEl.textContent = thisMonth.length;
@@ -160,7 +161,7 @@ document.querySelector('.report-btn')?.addEventListener('click', async () => {
   const orders = (result && !result.error ? result.data : []) || [];
 
   if (typeof window.jspdf === 'undefined' || typeof html2canvas === 'undefined') {
-    const totalValue = orders.reduce((s, o) => s + parsePrice(o.boatPrice), 0);
+    const totalValue = billableOrders(orders).reduce((s, o) => s + parsePrice(o.boatPrice), 0);
     const lines = [
       'INFINITY BOAT WORKS',
       'Business Analytics Report',
@@ -199,7 +200,7 @@ document.querySelector('.report-btn')?.addEventListener('click', async () => {
   const marginX = 14;
   const contentWidth = pageWidth - marginX * 2;
 
-  const totalValue = orders.reduce((s, o) => s + parsePrice(o.boatPrice), 0);
+  const totalValue = billableOrders(orders).reduce((s, o) => s + parsePrice(o.boatPrice), 0);
   const completedCount = orders.filter(o => o.status === 'Completed').length;
   const pendingCount = orders.filter(o => o.status === 'Pending' || o.status === 'Pending Signing').length;
 
