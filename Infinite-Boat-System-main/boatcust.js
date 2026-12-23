@@ -1,5 +1,6 @@
 import { supabase, handleDbError, sendEmailNotification, getCustomerIdentity, landingForRole, ADMIN_EMAIL } from "./supabase.js";
 import { getBoatSpecs } from "./boatData.js";
+import { buildPaymentSchedule } from "./paymentSchedule.js";
 import { showThreeView, setLowerHullColor, setRailColor, setBodyColor, setRoofColor, setThreeBackground, rotateThree, zoomThree, resetThree, setAutoRotateListener, captureThreePreview, setDimensions, setBoatName, setBoatFlag, setNameTransformListener } from "./boat3d.js";
 import { createColorWheel } from "./colorWheel.js";
 
@@ -1347,7 +1348,7 @@ document.getElementById('submitReviewBtn').addEventListener('click', async () =>
     boatName: draft.boatData.name + ' (Custom)',
     boatImage: draft.boatData.image,
     boatPrice: config.totalPrice,
-    buildTime: 'TBD (Under Review)',
+    buildTime: (() => { const base = (draft.boatData && draft.boatData.name) || ''; const map = { '1950 Passenger Boat':'8 Months and 2 weeks','2680 Passenger Boat':'14 Months and 2 weeks','Passenger Boat':'8 Months and 2 weeks','Patrol Boat':'8 Months and 2 weeks','Speed Boat':'6 Months and 2 weeks','Parasail Boat':'9 Months and 2 weeks' }; const k = Object.keys(map).find(x => base.toLowerCase().includes(x.toLowerCase().split(' ')[0])); return k ? map[k] : (base ? '8 Months and 2 weeks' : 'TBD'); })(),
     downpayment: 'TBD',
     paymentMethod: custPayMethod,
     customerName: customerName,
@@ -1368,6 +1369,7 @@ document.getElementById('submitReviewBtn').addEventListener('click', async () =>
     reviewFeedback: '',
     reviewStatus: '',
     signature: draft.contractSchedule?.signature || '',
+    ...(custPayMethod === "Installment" ? { paymentSchedule: buildPaymentSchedule({ boatPrice: config.totalPrice, paymentMethod: custPayMethod, contractSchedule: draft.contractSchedule }) || {} } : {}),
     createdAt: new Date().toISOString()
   };
 

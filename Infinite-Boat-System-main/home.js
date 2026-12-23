@@ -954,6 +954,9 @@ window.addEventListener("DOMContentLoaded", async () => {
                         <p style="font-size:13px;color:#334155;">Location: ${esc(cs.location)}</p>
                         ${cs.notes ? `<p style="font-size:13px;color:#64748b;margin-top:4px;">Notes: ${esc(cs.notes)}</p>` : ""}
                         ${(cs.signature || order.signature) ? `<p style="font-size:13px;color:#1d4ed8;margin-top:4px;"><i class="fa-solid fa-pen"></i> Signed: <span style="font-family:cursive;">${esc(cs.signature || order.signature)}</span></p>` : ""}
+                        <div style="margin-top:10px;">
+                            <a href="contract.html?orderId=${encodeURIComponent(order.orderId)}" style="display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:10px;background:#1e3a5f;color:#fff;text-decoration:none;font-size:12px;font-weight:700;"><i class="fa-solid fa-file-contract"></i> View Contract</a>
+                        </div>
                     </div>` : order.status === "Schedule Rejected" ? `
                     <div class="project-actions" style="margin-bottom:12px;">
                         <button class="payment-btn" data-action="resubmit-schedule" onclick="resubmitSchedule('${esc(order.orderId)}')"><i class="fa-solid fa-calendar"></i> Resubmit Schedule</button>
@@ -982,8 +985,12 @@ window.addEventListener("DOMContentLoaded", async () => {
                         <button class="payment-btn" style="background:#22c55e;cursor:default;" disabled><i class="fa-solid fa-check"></i> All Payments Settled</button>
                     </div>` : ""}
 
-                    <div class="project-actions" style="margin-top:8px;">
+                    <div class="project-actions" style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;">
                         <button class="cancel-btn summary-btn" data-action="summary" data-order-idx="${idx}" style="border-color:#6366f1;color:#6366f1;background:#f5f3ff;"><i class="fa-solid fa-receipt"></i> Order Summary</button>
+                        ${(order.contractSchedule || order.adminSignature || order.contractStatus === 'Approved' || order.status === 'Pending Signing' || order.orderPhase === 'Contract Proposed - Awaiting Customer Signature') ? `
+                        <a href="contract.html?orderId=${encodeURIComponent(order.orderId)}" class="cancel-btn" style="border-color:#1e3a5f;color:#1e3a5f;background:#eff6ff;text-decoration:none;display:inline-flex;align-items:center;gap:8px;justify-content:center;">
+                            <i class="fa-solid fa-file-contract"></i> View Contract
+                        </a>` : ''}
                     </div>
 
                     ${order.reviewFeedback ? `
@@ -1869,9 +1876,39 @@ window.addEventListener("DOMContentLoaded", async () => {
         </div>`;
     }
 
+    function renderInstallmentPaymentSchedule(order) {
+        if (!order || !order.paymentSchedule || !Array.isArray(order.paymentSchedule.phases) || order.paymentSchedule.phases.length === 0) return "";
+        return `
+            <div style="margin-top:14px;padding:14px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;">
+                <h4 style="font-size:14px;font-weight:700;margin-bottom:10px;color:#334155;"><i class="fa-solid fa-calendar-check"></i> Installment Payment Schedule</h4>
+                <div style="display:flex;flex-direction:column;gap:6px;">
+                    ${order.paymentSchedule.phases.map(p => `
+                    <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:#fff;border:1px solid #e2e8f0;border-radius:10px;">
+                        <div>
+                            <span style="font-size:12px;color:#64748b;font-weight:500;">Phase ${p.phase} (${p.percentage}%)</span>
+                            <strong style="display:block;font-size:13px;color:#334155;margin-top:1px;">Due: ${esc(p.dueDate || "TBD")}</strong>
+                        </div>
+                        <div style="text-align:right;">
+                            <strong style="font-size:14px;color:#2563eb;">₱${Math.round(Number(p.amount || 0)).toLocaleString()}</strong>
+                            <span style="display:block;font-size:11px;color:#64748b;margin-top:2px;">Status: ${esc(p.status || "Locked")}</span>
+                        </div>
+                    </div>`).join('')}
+                </div>
+            </div>`;
+    }
+
     async function renderPaymentProgressSection(order, idx) {
         const isPendingSigning = order.status === "Pending Signing" || order.status === "Pending" || order.status === "Schedule Rejected";
         const canViewPayments = order.status === "Approved" || order.status === "Completed";
+
+        const contractBtn = (order.contractSchedule || order.adminSignature || order.contractStatus === 'Approved' || order.status === 'Pending Signing' || order.orderPhase === 'Contract Proposed - Awaiting Customer Signature') ? `
+                <div style="margin-top:14px;padding:12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+                    <div>
+                        <strong style="font-size:13px;color:#0f172a;display:block;">Contract</strong>
+                        <span style="font-size:12px;color:#64748b;">Status: ${esc(order.contractStatus || 'Pending')}</span>
+                    </div>
+                    <a href="contract.html?orderId=${encodeURIComponent(order.orderId)}" style="display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:10px;background:#1e3a5f;color:#fff;text-decoration:none;font-size:12px;font-weight:700;"><i class="fa-solid fa-file-contract"></i> View Contract</a>
+                </div>` : "";
 
         if (!canViewPayments) {
             const pendingMsg = isPendingSigning
@@ -1885,6 +1922,7 @@ window.addEventListener("DOMContentLoaded", async () => {
                     <p style="font-size:14px;">Payment information is locked.</p>
                     <p style="font-size:13px;">${esc(pendingMsg)}</p>
                 </div>
+                ${contractBtn}
             </div>`;
         }
 
@@ -2007,6 +2045,8 @@ window.addEventListener("DOMContentLoaded", async () => {
                     <span style="font-size:13px;font-weight:700;color:${p.completed ? '#16a34a' : '#94a3b8'};">${p.completed ? 'Paid' : p.current ? 'Current' : 'Pending'}</span>
                 </div>`).join('')}
             </div>`}
+            ${contractBtn}
+            ${renderInstallmentPaymentSchedule(order)}
             ${upcomingHTML}
             ${order.paymentHistory && order.paymentHistory.length > 0 ? `
             <h4 style="font-size:14px;font-weight:700;margin:16px 0 10px;"><i class="fa-solid fa-clock-rotate-left"></i> Payment History</h4>

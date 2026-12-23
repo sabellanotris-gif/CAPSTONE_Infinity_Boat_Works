@@ -472,18 +472,11 @@ async function createTeamForOrder(orderId) {
 async function approveOrder(index) {
     const order = orders[index];
     const oldStatus = order.status;
-    const isInstallment = (order.paymentMethod || '').toLowerCase() === 'installment';
-    order.status = 'Approved';
+    order.status = 'Pending Signing';
     order.progress = 0;
-    order.orderPhase = 'Boat Construction Started';
-    const deduction = await deductMaterials(order);
-    if (!deduction.ok) {
-        order.status = oldStatus;
-        alert("Cannot approve: " + deduction.msg);
-        return;
-    }
+    order.orderPhase = 'Contract Proposed - Awaiting Customer Signature';
     const result = await handleDbError(
-        supabase.from("boat_orders").update({ status: "Approved", progress: 0, orderPhase: "Boat Construction Started", materialsDeducted: !!order.materialsDeducted }).eq("orderId", order.orderId),
+        supabase.from("boat_orders").update({ status: "Pending Signing", progress: 0, orderPhase: "Contract Proposed - Awaiting Customer Signature" }).eq("orderId", order.orderId),
         "Approve order"
     );
     if (result?.error) {
@@ -491,20 +484,7 @@ async function approveOrder(index) {
         return;
     }
     sendEmailNotification({ type: "status_changed", recipient: order.customerEmail, data: order });
-    const assigned = await createTeamForOrder(order.orderId);
-    if (assigned.ok) {
-        const skipped = assigned.skipped || [];
-        const teamMsg = (assigned.workers || 0) + ' of ' + (assigned.required || 0) + ' required workers';
-        if (assigned.count === 0 && skipped.length) {
-            showToast('Order Approved. No build team created — ' + skipped.length + ' specialty(ies) had no available worker. Use Create Team in Boat Progress.', 'warning');
-        } else if (skipped.length) {
-            showToast('Order Approved. Build team created (' + teamMsg + '), ' + skipped.length + ' specialty(ies) short (not enough available workers).', 'success');
-        } else {
-            showToast('Order Approved. Build team created (' + teamMsg + ').', 'success');
-        }
-    } else {
-        showToast('Order Approved, but the build team was not created: ' + assigned.msg + ' Use Create Team in Boat Progress.', 'warning');
-    }
+    showToast('Order accepted. Contract has been proposed to the customer for signing.', 'success');
     renderOrders(getActiveFilter());
 }
 
@@ -594,6 +574,14 @@ async function requestRevision(index) {
 async function approveSchedule(index) {
     if (!confirm('Approve this contract signing schedule? The customer will be notified and can proceed to payment.')) return;
     const order = orders[index];
+    // Admin/company representative digital signature (required for the
+    // contract agreement). Captured here, but this only approves the
+    // signing schedule — the contract itself is approved later, after
+    // the admin reviews the uploaded scanned contract.
+    const adminNameInput = prompt('Enter the admin/company representative full name as signature:');
+    if (adminNameInput === null) return;
+    const adminName = adminNameInput.trim();
+    if (adminName.length < 2) { alert('Please enter the admin full name as signature (at least 2 characters).'); return; }
     const oldStatus = order.status;
     order.status = 'Approved';
     order.progress = 0;
@@ -605,7 +593,7 @@ async function approveSchedule(index) {
         return;
     }
     const result = await handleDbError(
-        supabase.from("boat_orders").update({ status: "Approved", progress: 0, orderPhase: "Contract Signed - Awaiting Payment", materialsDeducted: !!order.materialsDeducted }).eq("orderId", order.orderId),
+        supabase.from("boat_orders").update({ status: "Approved", progress: 0, orderPhase: "Contract Signed - Awaiting Payment", adminSignature: adminName, materialsDeducted: !!order.materialsDeducted }).eq("orderId", order.orderId),
         "Approve schedule"
     );
     if (result?.error) { order.status = oldStatus; return; }
@@ -686,12 +674,13 @@ function viewOrder(index) {
     const price = '₱' + safeNum(order.boatPrice || 0).toLocaleString();
     const remaining = '₱' + safeNum(displayBalance(order)).toLocaleString();
 
+    const orderSchedule = window.parseContractSchedule ? window.parseContractSchedule(order) : null;
     let html = `
     <div class="view-grid">
         <div><strong>Customer</strong><p>${order.customerName || 'N/A'}</p></div>
         <div><strong>Email</strong><p>${order.customerEmail || 'N/A'}</p></div>
         <div><strong>Phone</strong><p>${order.customerPhone || profilePhoneMap[order.userId]?.phone || 'N/A'}</p></div>
-        <div><strong>Address</strong><p>${order.customerAddress || 'N/A'}</p></div>
+        <div><strong>Address</strong><p>${order.customerAddress || (orderSchedule && orderSchedule.address) || 'N/A'}</p></div>
         <div><strong>Boat Name</strong><p>${order.boatName || 'N/A'}</p></div>
         <div><strong>Price</strong><p>${price}</p></div>
         <div><strong>Payment Method</strong><p>${order.paymentMethod || 'N/A'}</p></div>
@@ -726,8 +715,16 @@ function viewOrder(index) {
         html += '<div class="full-width"><strong>Scheduled</strong><p>' + window.formatScheduleDateTime(parsedSchedule.date, parsedSchedule.time) + '</p></div>';
         html += '<div class="full-width"><strong>Location</strong><p>' + (parsedSchedule.location || 'N/A') + '</p></div>';
         if (parsedSchedule.notes) html += '<div class="full-width"><strong>Notes</strong><p>' + parsedSchedule.notes + '</p></div>';
-        if (parsedSchedule.signature) html += '<div class="full-width"><strong>Digital Signature</strong><p class="signature-text">' + parsedSchedule.signature + '</p></div>';
-        else if (order.signature) html += '<div class="full-width"><strong>Digital Signature</strong><p class="signature-text">' + order.signature + '</p></div>';
+        if (parsedSchedule.signature) html += '<div class="full-width"><strong>Client Digital Signature</strong><p class="signature-text">' + parsedSchedule.signature + '</p></div>';
+        else if (order.signature) html += '<div class="full-width"><strong>Client Digital Signature</strong><p class="signature-text">' + order.signature + '</p></div>';
+        if (order.adminSignature) html += '<div class="full-width"><strong>Company Representative Signature</strong><p class="signature-text">' + order.adminSignature + '</p></div>';
+        html += '<div class="full-width"><strong>Contract Status</strong><p>' + (order.contractStatus || 'Pending') + '</p></div>';
+        html += '</div>';
+        html += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">';
+        html += '<a href="contract.html?orderId=' + encodeURIComponent(order.orderId) + '" class="approve-btn" style="text-decoration:none;display:inline-flex;align-items:center;gap:6px;"><i class="fa-solid fa-file-contract"></i> View Contract</a>';
+        if (order.contractStatus !== 'Approved' && order.adminSignature) {
+            html += '<button type="button" class="approve-btn" onclick="window.approveContract(' + Number(order.orderId) + ')"><i class="fa-solid fa-check"></i> Approve Contract</button>';
+        }
         html += '</div>';
     }
 
@@ -873,6 +870,30 @@ window.approveCustom = approveCustom;
 window.requestRevision = requestRevision;
 window.approveSchedule = approveSchedule;
 window.rejectSchedule = rejectSchedule;
+async function approveContract(orderId) {
+    if (!confirm('Approve this contract? This confirms the signed contract has been reviewed.')) return;
+    try {
+        const { data: { session } } = await supabase.auth.getSession();
+        const res = await fetch((API_BASE || '') + '/orders/' + encodeURIComponent(orderId) + '/contract-approve', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + (session?.access_token || '') }
+        });
+        const body = await res.json().catch(() => ({}));
+        if (!res.ok) { alert(body.error || 'Failed to approve contract'); return; }
+        showToast('Contract approved.', 'success');
+        const result = await handleDbError(
+            supabase.from("boat_orders").select("*").order("createdAt", { ascending: false }),
+            "Load orders"
+        );
+        orders = (result && !result.error ? result.data : []) || [];
+        renderOrders(getActiveFilter());
+        document.getElementById('viewModal').classList.remove('show');
+    } catch (e) {
+        alert('Failed to approve contract: ' + (e.message || e));
+    }
+}
+
+window.approveContract = approveContract;
 window.viewOrder = viewOrder;
 window.updateProgress = updateProgress;
 

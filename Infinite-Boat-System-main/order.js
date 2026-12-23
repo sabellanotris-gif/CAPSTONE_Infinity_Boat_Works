@@ -1,5 +1,6 @@
 import { supabase, sendEmailNotification, getCustomerIdentity, ADMIN_EMAIL } from "./supabase.js";
 import { getBoatCrew, getBoatCrewTotal } from "./boatData.js";
+import { buildPaymentSchedule } from "./paymentSchedule.js";
 
 // Ensure the logged-in customer's identity (never a stale admin/worker name)
 (async () => {
@@ -409,8 +410,9 @@ function getScheduleData() {
     const time = document.getElementById("signingTime").value;
     const location = document.getElementById("signingLocation").value.trim();
     const notes = document.getElementById("signingNotes").value.trim();
+    const address = (document.getElementById("signingAddress")?.value || "").trim();
     const signature = document.getElementById("signingSignature").value.trim();
-    return { date, time, location, notes, signature };
+    return { date, time, location, notes, address, signature };
 }
 
 function validateSchedule(data) {
@@ -419,6 +421,8 @@ function validateSchedule(data) {
     if (!data.time) { markOrderError(document.getElementById("signingTime"), "Please select your preferred time for contract signing."); return false; }
     if (!data.location) { markOrderError(document.getElementById("signingLocation"), "Please enter the meeting location."); return false; }
     if (data.location.length < 3) { markOrderError(document.getElementById("signingLocation"), "Please enter a valid meeting location (at least 3 characters)."); return false; }
+    if (!data.address) { markOrderError(document.getElementById("signingAddress"), "Please enter your complete address."); return false; }
+    if (data.address.length < 5) { markOrderError(document.getElementById("signingAddress"), "Please enter a complete address (at least 5 characters)."); return false; }
     if (!data.signature) { markOrderError(document.getElementById("signingSignature"), "Please type your full name as your digital signature."); return false; }
     if (data.signature.length < 2) { markOrderError(document.getElementById("signingSignature"), "Please type your full name as signature (at least 2 characters)."); return false; }
     const registeredName = sessionStorage.getItem("customerName");
@@ -609,14 +613,30 @@ async function submitOrder() {
     const isFinalize = new URLSearchParams(window.location.search).get("mode") === "finalize";
 
     if (isReschedule && rescheduleOrderId) {
+        // Load the existing order so we can rebuild the installment
+        // payment schedule for the new signing date (installment orders only).
+        let existingOrder = null;
+        try {
+            const { data: ord } = await supabase
+                .from("boat_orders")
+                .select("boatPrice, paymentMethod")
+                .eq("orderId", rescheduleOrderId)
+                .single();
+            existingOrder = ord;
+        } catch (e) { /* non-fatal: schedule stays as-is */ }
+        const paySched = (existingOrder && existingOrder.paymentMethod === "Installment")
+            ? buildPaymentSchedule({ boatPrice: existingOrder.boatPrice, paymentMethod: existingOrder.paymentMethod, contractSchedule: schedule })
+            : null;
         const { error } = await supabase
             .from("boat_orders")
             .update({
                 contractSchedule: schedule,
                 signature: schedule.signature,
+                ...(schedule.address ? { customerAddress: schedule.address } : {}),
                 status: "Pending Signing",
                 orderPhase: "Awaiting Contract Signing",
                 progress: 5,
+                ...(paySched ? { paymentSchedule: paySched } : {}),
                 updatedAt: new Date().toISOString()
             })
             .eq("orderId", rescheduleOrderId);
@@ -639,6 +659,9 @@ async function submitOrder() {
                 alert("This custom design is outside the standard length/beam proportions. Adjust the design and request a revision before proceeding to payment.");
                 return;
             }
+            const finalizePaySched = (finalizingOrder && finalizingOrder.paymentMethod === "Installment")
+                ? buildPaymentSchedule({ boatPrice: finalizingOrder.boatPrice, paymentMethod: finalizingOrder.paymentMethod, contractSchedule: schedule })
+                : null;
             const { error } = await supabase
                 .from("boat_orders")
                 .update({
@@ -649,6 +672,8 @@ async function submitOrder() {
                     ackComments: comments,
                     contractSchedule: schedule,
                     signature: schedule.signature,
+                ...(schedule.address ? { customerAddress: schedule.address } : {}),
+                    ...(finalizePaySched ? { paymentSchedule: finalizePaySched } : {}),
                     updatedAt: new Date().toISOString()
                 })
                 .eq("orderId", finalizingOrder.orderId);
@@ -696,7 +721,7 @@ async function submitOrder() {
         customerName: customerName,
         customerEmail: customerEmail,
         customerPhone: customerPhone,
-        customerAddress: "",
+        customerAddress: schedule.address || "",
         validId: "",
         notes: "",
         status: "Pending Signing",
@@ -709,6 +734,7 @@ async function submitOrder() {
         ackComments: comments,
         contractSchedule: schedule,
         signature: schedule.signature,
+        ...(payMethod === "Installment" ? { paymentSchedule: buildPaymentSchedule({ boatPrice: String(boatData.price), paymentMethod: payMethod, contractSchedule: schedule }) || {} } : {}),
         createdAt: new Date().toISOString()
     };
 

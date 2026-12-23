@@ -1261,6 +1261,29 @@ app.post("/api/orders", authenticate, async (req, res) => {
   }
 });
 
+// Fetch a single order (owner, admin, or manager).
+app.get("/api/orders/:orderId", authenticate, async (req, res) => {
+  try {
+    const { orderId } = req.params;
+    const { data: order, error } = await adminDb
+      .from("boat_orders")
+      .select("*")
+      .eq("orderId", orderId)
+      .maybeSingle();
+    if (error) return res.status(500).json({ error: error.message });
+    if (!order) return res.status(404).json({ error: "Order not found" });
+    const role = req.profile?.role || req.user?.user_metadata?.role;
+    const isStaff = role === "admin" || role === "manager";
+    if (!isStaff && !isOrderOwner(req, order)) {
+      return res.status(403).json({ error: "Not authorized to view this order" });
+    }
+    res.json(order);
+  } catch (err) {
+    console.error("[ORDER GET] Error:", err?.message || err);
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
 app.put("/api/orders/:orderId", authenticate, async (req, res) => {
   try {
     const { orderId } = req.params;
@@ -1277,6 +1300,18 @@ app.put("/api/orders/:orderId", authenticate, async (req, res) => {
     const trusted = isAdminOrManager(req);
     if (!trusted && existing.userId !== req.user.id) {
       return res.status(403).json({ error: "Not authorized to update this order" });
+    }
+
+    // Contract safeguard: once the contract is approved, the contractual
+    // information (boat specs, customization, agreed price, payment terms,
+    // construction timeline, signing schedule, client signature) is frozen.
+    // Changes require an authorized amendment or revised agreement.
+    if (existing.contractStatus === "Approved") {
+      const FROZEN_CONTRACT_FIELDS = ["boatName", "buildTime", "customConfig", "boatPrice", "downpayment", "paymentMethod", "contractSchedule", "signature"];
+      const attempted = Object.keys(updates || {}).filter(k => FROZEN_CONTRACT_FIELDS.includes(k));
+      if (attempted.length > 0) {
+        return res.status(400).json({ error: "Contract information is frozen after contract approval. Changes require an authorized amendment or revised agreement." });
+      }
     }
 
     // Customers may only modify the safe field set; privileged columns are
@@ -1298,6 +1333,42 @@ app.put("/api/orders/:orderId", authenticate, async (req, res) => {
     res.json(data[0]);
   } catch (err) {
     res.status(500).json({ error: err.message });
+  }
+});
+
+// Approve/sign the contract. Admin can sign here (contract page) by
+// providing adminSignature, or approve after signing was captured earlier.
+app.put("/api/orders/:orderId/contract-approve", authenticate, requireAdmin, async (req, res) => {
+  try {
+    const { orderId } = req.params;
+    const { data: order, error } = await adminDb
+      .from("boat_orders")
+      .select("*")
+      .eq("orderId", orderId)
+      .maybeSingle();
+    if (error) return res.status(500).json({ error: error.message });
+    if (!order) return res.status(404).json({ error: "Order not found" });
+
+    const incomingSig = typeof req.body?.adminSignature === "string" ? req.body.adminSignature.trim() : "";
+    const adminSignature = incomingSig || String(order.adminSignature || "").trim();
+    if (adminSignature.length < 2) {
+      return res.status(400).json({ error: "Admin/company representative signature is required before the contract can be approved." });
+    }
+    if (order.contractStatus === "Approved" && String(order.adminSignature || "").trim() === adminSignature) {
+      return res.status(400).json({ error: "Contract is already approved" });
+    }
+
+    const payload = { contractStatus: "Approved", adminSignature, updatedAt: new Date().toISOString() };
+    const { data: updated, error: updErr } = await adminDb
+      .from("boat_orders")
+      .update(payload)
+      .eq("orderId", orderId)
+      .select();
+    if (updErr) return res.status(500).json({ error: updErr.message });
+    res.json(updated && updated[0]);
+  } catch (err) {
+    console.error("[CONTRACT APPROVE] Error:", err?.message || err);
+    res.status(500).json({ error: "Internal server error" });
   }
 });
 
@@ -1436,6 +1507,76 @@ app.post("/api/orders/:orderId/payment-reminder", authenticate, requireAdminOrMa
     });
   } catch (err) {
     res.status(500).json({ error: err.message });
+  }
+});
+
+// Adjust an installment payment schedule (estimated due dates).
+// - Admins can adjust dates and amounts.
+// - Project Managers can only adjust estimated due dates.
+// - Clients are read-only (this route requires auth; role checked inside).
+// Changing a due date never unlocks a phase; phase status changes only
+// happen through milestone approval.
+app.put("/api/orders/:orderId/payment-schedule", authenticate, async (req, res) => {
+  try {
+    const { orderId } = req.params;
+    const { phase, dueDate, reason, amount, percentage } = req.body || {};
+    if (!phase || !dueDate) {
+      return res.status(400).json({ error: "Missing required fields: phase, dueDate" });
+    }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(dueDate))) {
+      return res.status(400).json({ error: "dueDate must be YYYY-MM-DD" });
+    }
+    const { data: order, error } = await adminDb
+      .from("boat_orders")
+      .select("*")
+      .eq("orderId", orderId)
+      .maybeSingle();
+    if (error) return res.status(500).json({ error: error.message });
+    if (!order) return res.status(404).json({ error: "Order not found" });
+
+    const role = req.profile?.role || req.user?.user_metadata?.role;
+    if (role !== "admin" && role !== "manager") {
+      return res.status(403).json({ error: "Admin or Project Manager access required" });
+    }
+    const schedule = order.paymentSchedule;
+    if (!schedule || !Array.isArray(schedule.phases)) {
+      return res.status(400).json({ error: "This order has no installment payment schedule" });
+    }
+    if (typeof phase !== "number" || !schedule.phases.some(p => p.phase === phase)) {
+      return res.status(404).json({ error: "Phase not found in payment schedule" });
+    }
+    // Project Managers can only adjust estimated due dates.
+    if (role !== "admin" && (amount != null || percentage != null)) {
+      return res.status(403).json({ error: "Only admins can change amounts or percentages" });
+    }
+
+    const target = schedule.phases.find(p => p.phase === phase);
+    const previousDueDate = target.dueDate;
+    target.dueDate = String(dueDate).slice(0, 10);
+    if (amount != null) target.amount = Number(amount);
+    if (percentage != null) target.percentage = Number(percentage);
+
+    // Record the adjustment (audit trail).
+    const log = Array.isArray(order.paymentScheduleLog) ? order.paymentScheduleLog.slice() : [];
+    log.push({
+      phase: target.phase,
+      previousDueDate,
+      newDueDate: target.dueDate,
+      reason: String(reason || "").trim() || "Schedule adjustment",
+      changedBy: req.user?.id || req.profile?.id || "unknown",
+      changedAt: new Date().toISOString()
+    });
+
+    const { error: updErr } = await adminDb
+      .from("boat_orders")
+      .update({ paymentSchedule: schedule, paymentScheduleLog: log })
+      .eq("orderId", orderId);
+    if (updErr) return res.status(500).json({ error: updErr.message });
+
+    res.json({ success: true, phase: target.phase, previousDueDate, newDueDate: target.dueDate });
+  } catch (err) {
+    console.error("[PAYMENT SCHEDULE UPDATE] Error:", err?.message || err);
+    res.status(500).json({ error: "Internal server error" });
   }
 });
 
@@ -3136,6 +3277,93 @@ app.get("/", (req, res) => {
    console.error("[DEBUG 404] " + req.method + " " + req.originalUrl);
    res.status(404).json({ error: "Not found" });
  });
+
+// ============================================================
+// Installment payment schedule notifications
+// - 3 days before a phase due date: reminder
+// - on the due date: due notice
+// Deduped via phase.reminderSentAt / phase.dueNoticeSentAt
+// ============================================================
+function addDays(dateStr, days) {
+  const d = new Date(dateStr + "T00:00:00Z");
+  if (isNaN(d.getTime())) return null;
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+async function sendPhasePaymentNotification(order, phase, kind) {
+  // kind: "reminder" (3 days before) or "due" (on the due date)
+  const firstName = String(order.customerName || "Customer").split(" ")[0];
+  const due = phase.dueDate;
+  const message = kind === "reminder"
+    ? `Hi ${firstName}, the payment for phase ${phase.phase} (₱${Number(phase.amount || 0).toLocaleString()}) is due soon. The due date is ${due}. Please settle it so we can continue the build.`
+    : `Hi ${firstName}, payment for phase ${phase.phase} (₱${Number(phase.amount || 0).toLocaleString()}) is due today (${due}). Please settle it.`;
+  let inApp = false;
+  if (order.userId) {
+    const ok = await notifyUser(order.userId, { title: "Payment Reminder", message, type: "payment_reminder", orderId: order.orderId });
+    if (ok) inApp = true;
+  }
+  let email = false;
+  if (order.customerEmail) {
+    try {
+      const { subject, html } = EMAIL_TEMPLATES.payment_reminder({
+        ...order,
+        message,
+        requiredPayment: `Phase ${phase.phase} (₱${Number(phase.amount || 0).toLocaleString()})`,
+        amountDue: phase.amount
+      });
+      const result = await sendEmail({ to: order.customerEmail, subject, html });
+      email = !!(result && (result.success || result.simulated));
+    } catch (mailErr) {
+      console.error("[PAYSCHED] Email failed:", mailErr?.message || mailErr);
+    }
+  }
+  return { inApp, email };
+}
+
+async function processPaymentScheduleNotifications() {
+  try {
+    const { data: orders, error } = await adminDb
+      .from("boat_orders")
+      .select("orderId, userId, customerEmail, customerName, boatName, paymentSchedule, status")
+      .limit(200);
+    if (error) { console.error("[PAYSCHED] Fetch failed:", error.message); return; }
+    if (!orders || !orders.length) return;
+    const today = new Date().toISOString().slice(0, 10);
+    for (const order of orders) {
+      if (/cancel|reject/i.test(String(order.status || ""))) continue;
+      const sched = order.paymentSchedule;
+      if (!sched || !Array.isArray(sched.phases)) continue;
+      let changed = false;
+      for (const p of sched.phases) {
+        if (!p.dueDate) continue;
+        // Reminder: 3 days before the due date (and not yet due).
+        if (!p.reminderSentAt && p.dueDate > today && today >= addDays(p.dueDate, -3)) {
+          const r = await sendPhasePaymentNotification(order, p, "reminder");
+          if (r && (r.inApp || r.email)) { p.reminderSentAt = new Date().toISOString(); changed = true; }
+        }
+        // Due notice: on the due date (or after, if missed).
+        if (!p.dueNoticeSentAt && today >= p.dueDate) {
+          const r = await sendPhasePaymentNotification(order, p, "due");
+          if (r && (r.inApp || r.email)) { p.dueNoticeSentAt = new Date().toISOString(); changed = true; }
+        }
+      }
+      if (changed) {
+        const { error: updErr } = await adminDb
+          .from("boat_orders")
+          .update({ paymentSchedule: sched })
+          .eq("orderId", order.orderId);
+        if (updErr) console.error("[PAYSCHED] Update failed:", updErr.message);
+      }
+    }
+  } catch (e) {
+    console.error("[PAYSCHED] Error:", e?.message || e);
+  }
+}
+
+// Run once at startup, then daily.
+processPaymentScheduleNotifications();
+setInterval(processPaymentScheduleNotifications, 24 * 60 * 60 * 1000);
 
 app.listen(PORT, () => {
   console.log("SERVER RUNNING");

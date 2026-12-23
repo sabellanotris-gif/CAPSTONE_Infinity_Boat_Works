@@ -27,7 +27,7 @@
       label: "Sales & Finance",
       children: [
         { label: "Sales Report", href: "dashsales.html" },
-        { label: "Payments", href: "dashpayment.html" },
+        { label: "Payments", href: "dashpayment.html", badgeKey: "payments" },
         { label: "Analytics", href: "dashanalytics.html" }
       ]
     },
@@ -35,7 +35,8 @@
       key: "orders",
       label: "Orders & Customers",
       children: [
-        { label: "Orders", href: "dashorder.html" },
+        { label: "Orders", href: "dashorder.html", badgeKey: "orders" },
+        { label: "Contracts", href: "dashcontracts.html", badgeKey: "contracts" },
         { label: "Customers", href: "dashcustomer.html", adminOnly: true }
       ]
     },
@@ -49,7 +50,7 @@
         { label: "Inventory", href: "dashinventory.html", adminOnly: true }
       ]
     },
-    { label: "Approvals", href: "dashapproval.html" },
+    { label: "Approvals", href: "dashapproval.html", badgeKey: "approvals" },
 
   ];
 
@@ -108,14 +109,14 @@
       if (!item.children) {
         if (item.adminOnly && !isAdmin) return null;
         var href = hrefFor(item, role);
-        return { label: item.label, href: href, active: isActive(href) };
+        return { label: item.label, href: href, active: isActive(href), badgeKey: item.badgeKey || "" };
       }
 
       var kids = item.children
         .filter(function (child) { return isAdmin || !child.adminOnly; })
         .map(function (child) {
           var childHref = hrefFor(child, role);
-          return { label: child.label, href: childHref, active: isActive(childHref) };
+          return { label: child.label, href: childHref, active: isActive(childHref), badgeKey: child.badgeKey || "" };
         });
 
       if (kids.length === 0) return null;
@@ -160,7 +161,8 @@
      RENDER
      ========================================= */
   function linkHtml(item) {
-    return '<a href="' + item.href + '"' + (item.active ? ' class="active"' : "") + ">" + item.label + "</a>";
+    var badge = item.badgeKey ? ' <span class="nav-badge-dot" data-badge="' + item.badgeKey + '" aria-hidden="true"></span>' : "";
+    return '<a href="' + item.href + '" data-nav-href="' + item.href + '"' + (item.active ? ' class="active"' : "") + ">" + item.label + badge + "</a>";
   }
 
   function nodeHtml(node, state) {
@@ -259,6 +261,148 @@
   }
 
   /* =========================================
+     NAV BADGES (orders / contracts)
+     =========================================
+     Shows a small red indicator on nav items when there are
+     items needing attention (e.g. a new order arrived).
+     Uses a dynamic import so this file stays non-module.
+     ========================================= */
+  function applyBadge(key, count) {
+    var el = nav.querySelector('[data-badge="' + key + '"]');
+    if (!el) return;
+    if (count > 0) {
+      el.classList.add("show");
+      el.setAttribute("title", count + " pending");
+      el.textContent = count > 99 ? "99+" : String(count);
+      el.setAttribute("aria-label", count + " pending");
+    } else {
+      el.classList.remove("show");
+      el.removeAttribute("title");
+      el.textContent = "";
+      el.removeAttribute("aria-label");
+    }
+  }
+
+  function seenStorageKey(key) { return "navBadgeSeen_" + key; }
+  function getSeenCount(key) {
+    try { return parseInt(localStorage.getItem(seenStorageKey(key)) || "0", 10) || 0; } catch (e) { return 0; }
+  }
+  function setSeenCount(key, count) {
+    try { localStorage.setItem(seenStorageKey(key), String(Math.max(0, count || 0))); } catch (e) {}
+  }
+  function isBadgePage(key) {
+    var map = {
+      orders: "dashorder.html",
+      contracts: "dashcontracts.html",
+      payments: "dashpayment.html",
+      approvals: "dashapproval.html"
+    };
+    var href = map[key];
+    if (!href) return false;
+    return (location.pathname || "").toLowerCase().indexOf(href.toLowerCase()) !== -1;
+  }
+  function resolveBadge(key, count) {
+    var n = Math.max(0, Number(count || 0));
+    if (isBadgePage(key)) {
+      // User is on this page: mark as seen so the dot clears.
+      setSeenCount(key, n);
+      return 0;
+    }
+    if (n === 0) {
+      setSeenCount(key, 0);
+      return 0;
+    }
+    // Show only when there are new/unseen items since last visit.
+    var seen = getSeenCount(key);
+    if (n > seen) return n - seen;
+    // Count changed down but still pending; keep it hidden until new items arrive.
+    if (n < seen) setSeenCount(key, n);
+    return 0;
+  }
+
+  function computeBadges(orders, pendingPaymentsCount) {
+    var newOrders = 0;
+    var contractActions = 0;
+    var approvalActions = 0;
+    (orders || []).forEach(function (o) {
+      if (o.status === "Pending" || o.status === "Schedule Proposed" || o.status === "Pending Cancel Approval") newOrders += 1;
+      if (o.status === "Schedule Proposed" || (o.adminSignature && o.contractStatus !== "Approved")) {
+        contractActions += 1;
+      }
+      // Approvals page: pending/schedule approvals + custom design approved needing schedule review
+      if (o.status === "Pending Signing" || o.status === "Pending") {
+        approvalActions += 1;
+      }
+      if (o.status === "Approved" && o.orderPhase === "Custom Design Approved") {
+        approvalActions += 1;
+      }
+    });
+    // Pending payment verifications also appear in Approvals queue
+    var paymentsPending = Number(pendingPaymentsCount || 0);
+    approvalActions += paymentsPending;
+
+    applyBadge("orders", resolveBadge("orders", newOrders));
+    applyBadge("contracts", resolveBadge("contracts", contractActions));
+    applyBadge("approvals", resolveBadge("approvals", approvalActions));
+    applyBadge("payments", resolveBadge("payments", paymentsPending));
+
+    // Auto-open groups that contain pending badges so the red dot is visible.
+    nav.querySelectorAll('.nav-group').forEach(function (group) {
+      if (group.querySelector('.nav-badge-dot.show')) {
+        group.classList.remove('collapsed');
+        var btn = group.querySelector('.nav-group-btn');
+        if (btn) btn.setAttribute('aria-expanded', 'true');
+      }
+    });
+  }
+
+  var badgeChannel = null;
+  async function updateNavBadges() {
+    try {
+      var mod = await import("./supabase.js");
+      var sb = mod.supabase;
+      if (!sb) return;
+      var sessionRes = await sb.auth.getSession();
+      var session = sessionRes && sessionRes.data ? sessionRes.data.session : null;
+      if (!session) return;
+
+      async function refreshBadgeCounts() {
+        var ordersRes = await sb
+          .from("boat_orders")
+          .select("orderId,status,contractStatus,adminSignature,orderPhase");
+        var paymentsRes = await sb
+          .from("dashboard_payments")
+          .select("id", { count: "exact", head: true })
+          .eq("status", "Pending");
+
+        var orders = (!ordersRes.error && ordersRes.data) ? ordersRes.data : [];
+        var pendingPayments = 0;
+        if (!paymentsRes.error) {
+          pendingPayments = typeof paymentsRes.count === "number" ? paymentsRes.count : 0;
+        }
+        computeBadges(orders, pendingPayments);
+      }
+
+      await refreshBadgeCounts();
+
+      // Live updates so the dot appears without a page refresh.
+      if (!badgeChannel && typeof sb.channel === "function") {
+        badgeChannel = sb.channel("sidebar-action-badges");
+        badgeChannel
+          .on("postgres_changes", { event: "*", schema: "public", table: "boat_orders" }, function () {
+            refreshBadgeCounts();
+          })
+          .on("postgres_changes", { event: "*", schema: "public", table: "dashboard_payments" }, function () {
+            refreshBadgeCounts();
+          })
+          .subscribe();
+      }
+    } catch (err) {
+      // Silent: badge is a convenience hint, not critical.
+    }
+  }
+
+  /* =========================================
      BOOT
      =========================================
      Paint immediately from the role login.js already put in
@@ -267,6 +411,7 @@
      if it disagrees.
      ========================================= */
   render();
+  updateNavBadges();
 
   // This script is loaded inside <aside>, before .topbar is parsed. Wait for
   // the DOM so the toggle can be inserted into the topbar instead of being
@@ -289,6 +434,7 @@
 
     if (verified && verified !== painted) {
       render();
+      updateNavBadges();
       clearInterval(timer);
     }
   }, 250);

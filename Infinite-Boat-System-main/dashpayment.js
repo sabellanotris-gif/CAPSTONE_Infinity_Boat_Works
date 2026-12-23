@@ -189,12 +189,10 @@ async function loadPayments() {
                     <div class="detail-box"><h4>Submitted Date</h4><p>${payment.submittedDate ? new Date(payment.submittedDate).toLocaleString() : 'N/A'}</p></div>
                 </div>
                 <div class="button-group">
-                    ${status === "Pending" ? `
-                    <button class="approve-btn" data-index="${index}">Approve Payment</button>
-                    <button class="reject-btn" data-index="${index}">Reject Payment</button>
-                    ` : `
                     <button class="view-btn" data-index="${index}">View Details</button>
-                    `}
+                    ${status === "Pending" ? `
+                    <a href="dashapproval.html" class="approve-btn" style="text-decoration:none;display:inline-flex;align-items:center;gap:8px;">Review in Approvals</a>
+                    ` : ``}
                 </div>
             </div>
             <div class="payment-right">

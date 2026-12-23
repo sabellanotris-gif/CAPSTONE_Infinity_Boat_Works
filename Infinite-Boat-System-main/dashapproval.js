@@ -289,7 +289,7 @@ function renderScheduleCard(a, idx) {
                 </div>
                 <div class="pa-item">
                     <span class="label">Address</span>
-                    <span class="value" style="font-size:13px;">${o.customerAddress || 'N/A'}</span>
+                    <span class="value" style="font-size:13px;">${o.customerAddress || schedule?.address || 'N/A'}</span>
                 </div>
             </div>
         </div>
@@ -300,6 +300,7 @@ function renderScheduleCard(a, idx) {
                 <div class="sg-item"><strong>Date:</strong> ${schedule ? formatScheduleDate(schedule.date) : 'Not set'}</div>
                 <div class="sg-item"><strong>Time:</strong> ${schedule?.time || 'Not set'}</div>
                 <div class="sg-item"><strong>Location:</strong> ${schedule?.location || 'Not set'}</div>
+                <div class="sg-item"><strong>Address:</strong> ${o.customerAddress || schedule?.address || 'Not set'}</div>
                 ${schedule?.notes ? `<div class="sg-item full-width"><strong>Notes:</strong> ${schedule.notes}</div>` : ''}
                 ${signature ? `<div class="sg-item full-width"><strong>Signature:</strong> <span style="font-family:'Brush Script MT',cursive;font-size:18px;">${signature}</span></div>` : ''}
             </div>

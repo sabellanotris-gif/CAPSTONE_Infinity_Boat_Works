@@ -66,6 +66,47 @@
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
 }
 
+/* Red notification dot / count badge on nav links */
+.nav-badge-dot {
+  display: none;
+  margin-left: auto;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #ef4444;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+  box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.18);
+  flex-shrink: 0;
+}
+
+.nav-badge-dot.show {
+  display: inline-block;
+}
+
+.sidebar-menu .active .nav-badge-dot {
+  box-shadow: 0 0 0 2px rgba(16, 42, 86, 0.12);
+}
+
+/* Small dot on collapsed group header when a child has a pending badge */
+.nav-group-dot {
+  display: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ef4444;
+  margin-left: 8px;
+  flex-shrink: 0;
+  box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.18);
+}
+.nav-group-dot.show {
+  display: inline-block;
+}
+
 /* =========================================
    NAV GROUPS
    ========================================= */

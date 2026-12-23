@@ -46,6 +46,7 @@ $$;
 -- Managers read other profiles (worker names, customers). Writes stay self-only.
 drop policy if exists "profiles_select_own_or_admin" on public.profiles;
 drop policy if exists "profiles_select_all" on public.profiles;
+drop policy if exists "profiles_select_own_or_admin_or_manager" on public.profiles;
 create policy "profiles_select_own_or_admin" on public.profiles
   for select using (auth.uid() = id or public.is_admin_or_manager());
 
@@ -54,6 +55,8 @@ create policy "profiles_select_own_or_admin" on public.profiles
 -- progress columns. INSERT stays customer-only, DELETE stays admin-only.
 drop policy if exists "orders_select_own_or_admin" on public.boat_orders;
 drop policy if exists "orders_update_own_or_admin" on public.boat_orders;
+drop policy if exists "orders_select_own_or_admin_or_manager" on public.boat_orders;
+drop policy if exists "orders_update_own_or_admin_or_manager" on public.boat_orders;
 drop policy if exists "boat_orders_select_all_admin" on public.boat_orders;
 drop policy if exists "boat_orders_update_admin" on public.boat_orders;
 create policy "orders_select_own_or_admin_or_manager" on public.boat_orders
@@ -67,6 +70,7 @@ create policy "orders_update_own_or_admin_or_manager" on public.boat_orders
 -- right step. Writes stay admin-only: paymentStep and remainingBalance are only
 -- advanced by the admin, so the manager cannot self-unlock the 40%/75% gates.
 drop policy if exists "payments_select_own_or_admin" on public.dashboard_payments;
+drop policy if exists "payments_select_own_or_admin_or_manager" on public.dashboard_payments;
 drop policy if exists "dashboard_payments_select_admin" on public.dashboard_payments;
 create policy "payments_select_own_or_admin_or_manager" on public.dashboard_payments
   for select using (auth.uid() = "userId" or public.is_admin_or_manager());
@@ -75,9 +79,13 @@ create policy "payments_select_own_or_admin_or_manager" on public.dashboard_paym
 -- Managers assign and release workers. Customers keep read access to the
 -- assignments on their own order only.
 drop policy if exists "workers_select_own_order_or_admin" on public.project_workers;
+drop policy if exists "workers_select_own_order_or_admin_or_manager" on public.project_workers;
 drop policy if exists "workers_admin_insert" on public.project_workers;
 drop policy if exists "workers_admin_update" on public.project_workers;
 drop policy if exists "workers_admin_delete" on public.project_workers;
+drop policy if exists "workers_insert_admin_or_manager" on public.project_workers;
+drop policy if exists "workers_update_admin_or_manager" on public.project_workers;
+drop policy if exists "workers_delete_admin_or_manager" on public.project_workers;
 drop policy if exists "project_workers_select_all" on public.project_workers;
 drop policy if exists "project_workers_insert_admin" on public.project_workers;
 drop policy if exists "project_workers_update_admin" on public.project_workers;
@@ -100,9 +108,13 @@ create policy "workers_delete_admin_or_manager" on public.project_workers
 -- ===== project_tasks =====
 -- Managers run the task board. Customers keep read access to their own tasks.
 drop policy if exists "tasks_select_own_order_or_admin" on public.project_tasks;
+drop policy if exists "tasks_select_own_order_or_admin_or_manager" on public.project_tasks;
 drop policy if exists "tasks_admin_insert" on public.project_tasks;
 drop policy if exists "tasks_admin_update" on public.project_tasks;
 drop policy if exists "tasks_admin_delete" on public.project_tasks;
+drop policy if exists "tasks_insert_admin_or_manager" on public.project_tasks;
+drop policy if exists "tasks_update_admin_or_manager" on public.project_tasks;
+drop policy if exists "tasks_delete_admin_or_manager" on public.project_tasks;
 drop policy if exists "project_tasks_select_all" on public.project_tasks;
 drop policy if exists "project_tasks_insert_admin" on public.project_tasks;
 drop policy if exists "project_tasks_update_admin" on public.project_tasks;

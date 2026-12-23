@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Contracts - BoatShop</title>
+<link rel="stylesheet" href="home.css">
+<link rel="stylesheet" href="my-contracts.css">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="icon" type="image/jpeg" href="./images/Rlogo.jpg">
+<link rel="stylesheet" href="responsive.css">
+<link rel="stylesheet" href="mobile.css">
+</head>
+<body>
+
+<header class="main-header">
+    <div class="logo">BoatShop</div>
+    <nav>
+        <a href="home.html">Home</a>
+        <a href="home.html#boatsSection">Order Boat</a>
+        <a href="my-contracts.html" class="active-nav">Contracts</a>
+        <a href="profile.html">Profile</a>
+        <a href="payment.html">Payments</a>
+        <a href="#" onclick="handleLogout(); return false;">Logout</a>
+    </nav>
+</header>
+
+<main class="contracts-page">
+    <section class="contracts-hero-card">
+        <div>
+            <span class="eyebrow">CUSTOMER CONTRACTS</span>
+            <h1>My Contracts</h1>
+            <p>View your contract status, signing schedule, and open your contract documents.</p>
+        </div>
+        <div class="hero-badge"><i class="fa-solid fa-file-contract"></i></div>
+    </section>
+
+    <section class="contracts-summary">
+        <div class="summary-box">
+            <div class="summary-icon blue"><i class="fa-solid fa-folder-open"></i></div>
+            <div>
+                <span>Total</span>
+                <strong id="mcTotal">0</strong>
+            </div>
+        </div>
+        <div class="summary-box">
+            <div class="summary-icon amber"><i class="fa-solid fa-pen-nib"></i></div>
+            <div>
+                <span>Pending Signing</span>
+                <strong id="mcPending">0</strong>
+            </div>
+        </div>
+        <div class="summary-box">
+            <div class="summary-icon green"><i class="fa-solid fa-circle-check"></i></div>
+            <div>
+                <span>Approved</span>
+                <strong id="mcApproved">0</strong>
+            </div>
+        </div>
+    </section>
+
+    <section class="contracts-list" id="contractsList">
+        <div class="contracts-empty">
+            <i class="fa-regular fa-folder-open"></i>
+            <p>Loading your contracts...</p>
+        </div>
+    </section>
+</main>
+
+<script type="module" src="my-contracts.js"></script>
+<script src="mobile-nav.js"></script>
+</body>
+</html>
